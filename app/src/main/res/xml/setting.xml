@@ -4,6 +4,11 @@
 
 
 
+    <Preference
+            android:key="app_manager"
+            android:title="@string/app_manager"
+            android:summary="@string/app_manager_summary" />
+
     <PreferenceCategory app:title="@string/other">
 
         <Preference

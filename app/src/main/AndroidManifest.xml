@@ -28,17 +28,33 @@
             android:exported="false" />
         <activity android:name=".view.setting.SettingActivity" />
         <activity android:name=".view.gms.GmsManagerActivity" />
+        <!--
+            Pixel style home screen for the sandbox. It is the app entry point and also offers
+            itself as the system home app. Its "Settings" icon opens SettingActivity; the app
+            manager is available from the settings screen.
+        -->
         <activity
-            android:name=".view.main.WelcomeActivity"
+            android:name=".view.launcher.LauncherActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode|smallestScreenSize|screenLayout"
+            android:excludeFromRecents="true"
             android:exported="true"
-            android:launchMode="singleTop"
-            android:theme="@style/WelcomeTheme">
+            android:launchMode="singleTask"
+            android:stateNotNeeded="true"
+            android:theme="@style/Theme.BlackBox.Launcher"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".view.main.WelcomeActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:theme="@style/WelcomeTheme" />
         <activity android:name=".view.list.ListActivity" />
         <activity android:name=".view.fake.FakeManagerActivity" />
 

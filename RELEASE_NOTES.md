@@ -1,5 +1,56 @@
 # Release Notes - NewBlackbox
 
+## Version: Sandbox Launcher Home (2026-12-11)
+
+### New Features
+
+#### Pixel-Style Launcher For The Sandbox
+The app no longer opens straight into the app-management list. It now opens a Pixel-inspired
+home screen that lists the applications installed inside the BlackBox sandbox:
+
+- Clock / at-a-glance widget (opens the clock app on tap)
+- 4-column sandbox app grid, rounded search pill and a dock
+- Swipe-up app drawer with live search by name or package
+- Every space (BlackBox user) is scanned; an app installed in several spaces is shown once and
+  started in the lowest space
+
+#### Settings Icon Opens Settings Directly
+The first home screen icon ("BlackBox Settings") starts `SettingActivity` directly, without the
+`WelcomeActivity` splash/bridge. The app manager (`MainActivity`, where APKs are imported and
+spaces, GMS and fake location live) is still reachable:
+
+- Settings screen -> "App manager"
+- Long-press the settings icon -> "App manager"
+- Long-press empty home space -> "App manager"
+
+`WelcomeActivity` is still used by these paths so the install picker list is prepared.
+
+#### Launcher Details
+- Sandbox apps are started with `BlackBoxCore.launchApk(package, userId)`.
+- Home screen auto-fills with up to seven sandbox apps until the user edits it; after that the
+  layout is persisted (`blackbox_launcher_v2` preferences). The dock shows up to four apps that
+  are not on the home screen.
+- Long-press menus: open / add to Home / remove from Home / uninstall (with confirmation);
+  long-press empty space for the drawer, app manager or wallpaper picker.
+- `LauncherActivity` is the `MAIN`/`LAUNCHER` entry and also declares the `HOME` category, so it
+  can optionally be picked as the device home app.
+- Sandbox icons come from the BlackBox package manager, adaptive icons are masked to rounded
+  squares, icons load off the main thread with a byte-capped cache.
+- Strings for English, Simplified Chinese and Traditional Chinese.
+
+**Files Changed:**
+- `app/src/main/java/top/niunaijun/blackboxa/view/launcher/*`
+- `app/src/main/java/top/niunaijun/blackboxa/view/setting/SettingFragment.kt`
+- `app/src/main/res/layout/activity_launcher.xml`, `item_home_app.xml`, `item_dock_app.xml`,
+  `item_drawer_app.xml`
+- `app/src/main/res/drawable/bg_launcher_*.xml`, `ic_launcher_search.xml`
+- `app/src/main/res/xml/setting.xml`
+- `app/src/main/res/values{,-zh-rCN,-zh-rTW}/strings.xml`, `values/colors.xml`,
+  `values/themes.xml`
+- `app/src/main/AndroidManifest.xml`
+
+---
+
 ## Version: Latest Build (2026-01-31)
 
 ---

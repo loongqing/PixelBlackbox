@@ -1,5 +1,6 @@
 package top.niunaijun.blackboxa.view.setting
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
@@ -8,11 +9,14 @@ import top.niunaijun.blackboxa.R
 import top.niunaijun.blackboxa.app.AppManager
 import top.niunaijun.blackboxa.util.toast
 import top.niunaijun.blackboxa.view.gms.GmsManagerActivity
+import top.niunaijun.blackboxa.view.main.WelcomeActivity
 
 class SettingFragment : PreferenceFragmentCompat() {
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.setting, rootKey)
+
+        initAppManager()
 
         initGms()
 
@@ -45,6 +49,14 @@ class SettingFragment : PreferenceFragmentCompat() {
         }
 
         initSendLogs()
+    }
+
+    private fun initAppManager() {
+        val appManagerPreference: Preference = (findPreference("app_manager")!!)
+        appManagerPreference.setOnPreferenceClickListener {
+            startActivity(Intent(requireContext(), WelcomeActivity::class.java))
+            true
+        }
     }
 
     private fun initGms() {

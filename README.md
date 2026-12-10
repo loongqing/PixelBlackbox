@@ -18,6 +18,67 @@ This enhanced edition includes bug fixes, stability improvements, and Android 14
 *   **Multi-Architecture**: Support for 32-bit and 64-bit apps.
 *   **Device Spoofing**: Modify device information for virtual apps.
 *   **Fake Location**: Spoof GPS coordinates.
+*   **Pixel-Style Sandbox Launcher**: The app opens into a Pixel-like home screen for the apps installed in the sandbox (clock widget, app grid, search pill, dock and an app drawer); the settings screen is a normal app icon on it.
+
+## Launcher Home
+
+Opening the app now shows a Pixel-inspired launcher for the BlackBox sandbox, and the BlackBox
+settings screen is a regular app icon on the home screen.
+
+### What you get
+
+*   **Sandbox home screen**: clock / at-a-glance widget (tap to open the clock app), a 4-column
+    grid of sandbox apps, a rounded search pill and a dock. Every space (BlackBox user) is
+    scanned; an app installed in several spaces is shown once and started in the space with the
+    lowest user id.
+*   **App drawer**: swipe up anywhere on the home screen, or tap the search pill. Every launchable
+    sandbox app is listed alphabetically (locale-aware collation) and can be filtered by name or
+    package.
+*   **Starting apps**: icons call `BlackBoxCore.launchApk(package, userId)`, so the sandbox
+    environment, spaces and cloning behavior are unchanged.
+*   **BlackBox settings icon**: pinned as the first icon on the home screen. It opens
+    `SettingActivity` directly (GMS, root hiding, daemon, VPN, flag secure, logs).
+*   **App manager**: because the settings icon goes straight to settings, the management UI
+    (`MainActivity` - import APKs, spaces, fake location) is reached from
+    `Settings -> App manager`, from the long-press menu of the settings icon, or from the home
+    screen long-press menu. `WelcomeActivity` still prepares the app list before `MainActivity`,
+    so the install picker keeps working.
+*   **Home screen editing**: until you edit it, the home screen auto-fills with up to seven sandbox
+    apps, so newly installed apps show up immediately. Long-press an icon to open, add/remove it
+    from Home, or uninstall it (with confirmation). Long-press empty space for the app drawer,
+    app manager or wallpaper picker.
+*   **Home app (optional)**: the launcher declares the `HOME` category, so it can be picked as the
+    device home app. It is not forced; the system chooser decides.
+*   Sandbox icons come from the BlackBox package manager, are masked to rounded squares, load off
+    the main thread and are cached with a byte cap. The system wallpaper is rendered behind the UI
+    with a gradient fallback and readability scrim.
+*   The home layout is stored in `blackbox_launcher_v2` preferences once you edit it.
+
+### Files
+
+*   `app/src/main/java/top/niunaijun/blackboxa/view/launcher/LauncherActivity.kt` - home screen,
+    drawer, gestures, insets, sandbox launching and menus.
+*   `SandboxAppRepository.kt`, `LauncherApp.kt`, `LauncherPrefs.kt` - sandbox app listing across
+    spaces, the app model and layout persistence.
+*   `AppIconLoader.kt`, `LauncherWallpaperView.kt`, `DrawerAdapter.kt` - icon masking/caching,
+    wallpaper backdrop and drawer list.
+*   `app/src/main/res/layout/activity_launcher.xml` and the `item_*_app.xml` layouts,
+    `bg_launcher_*.xml` / `ic_launcher_search.xml` drawables, launcher colors, strings
+    (en / zh-rCN / zh-rTW) and the `Theme.BlackBox.Launcher` theme.
+*   `app/src/main/res/xml/setting.xml`, `SettingFragment.kt` - "App manager" entry.
+*   `app/src/main/AndroidManifest.xml` - `LauncherActivity` is the `MAIN`/`LAUNCHER` (and `HOME`)
+    entry; `WelcomeActivity` is not exported and has no launcher filter.
+
+The home screen layout is inspired by the Pixel Launcher and by open-source launchers such as
+[Lawnchair](https://github.com/LawnchairLauncher/lawnchair) and
+[Kvaesitso](https://github.com/MM2-0/Kvaesitso). All launcher code here is original and only uses
+public Android APIs.
+
+### Notes
+
+*   The launcher shows the apps installed in the sandbox; apps installed on the device itself are
+    not listed.
+*   The packaged APK is still built by the existing GitHub Actions workflow on push.
 
 ## Requirements
 

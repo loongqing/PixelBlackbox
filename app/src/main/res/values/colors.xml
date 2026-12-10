@@ -7,4 +7,8 @@
     <color name="primary_text">#212121</color>
     <color name="secondary_text">#757575</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="launcher_text_primary">#FFFFFFFF</color>
+    <color name="launcher_text_secondary">#B8FFFFFF</color>
+    <color name="launcher_surface">#1FFFFFFF</color>
+    <color name="launcher_ripple">#33FFFFFF</color>
 </resources>

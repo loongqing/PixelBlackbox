@@ -1,0 +1,768 @@
+package top.niunaijun.blackboxa.view.launcher
+
+import android.content.Intent
+import android.graphics.Color
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.util.Log
+import android.view.GestureDetector
+import android.view.LayoutInflater
+import android.view.MotionEvent
+import android.view.View
+import android.view.WindowManager
+import android.view.animation.DecelerateInterpolator
+import android.view.inputmethod.InputMethodManager
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.doAfterTextChanged
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import top.niunaijun.blackbox.BlackBoxCore
+import top.niunaijun.blackboxa.R
+import top.niunaijun.blackboxa.view.main.WelcomeActivity
+import top.niunaijun.blackboxa.view.setting.SettingActivity
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.max
+
+/**
+ * Pixel style home screen for the BlackBox sandbox.
+ *
+ * The home screen and the app drawer list the applications installed in the sandbox (all spaces,
+ * one icon per app) and start them through BlackBoxCore. The BlackBox settings screen is a normal
+ * app icon pinned on the home screen; it opens [SettingActivity] directly. The app manager
+ * ([WelcomeActivity] -> main management UI) is reachable from the settings screen, from the
+ * long-press menu of the settings icon and from the home screen menu.
+ */
+class LauncherActivity : AppCompatActivity() {
+
+    companion object {
+        private const val TAG = "LauncherActivity"
+        private const val GRID_COLUMNS = 4
+        private const val MAX_CUSTOM_HOME_ITEMS = 16
+        private const val AUTO_HOME_APPS = 7
+        private const val DOCK_MAX_ITEMS = 4
+        private const val RELOAD_THROTTLE_MS = 800L
+    }
+
+    private lateinit var homeContainer: LinearLayout
+    private lateinit var drawerContainer: LinearLayout
+    private lateinit var drawerContent: LinearLayout
+    private lateinit var drawerList: RecyclerView
+    private lateinit var drawerSearch: EditText
+    private lateinit var drawerEmpty: TextView
+    private lateinit var homeGrid: LinearLayout
+    private lateinit var dockContainer: LinearLayout
+    private lateinit var clockWidget: LinearLayout
+    private lateinit var clockTime: TextView
+    private lateinit var clockDate: TextView
+    private lateinit var searchPill: LinearLayout
+    private lateinit var wallpaperView: LauncherWallpaperView
+
+    private lateinit var prefs: LauncherPrefs
+    private lateinit var drawerAdapter: DrawerAdapter
+
+    private val sandboxApps = ArrayList<LauncherApp>()
+    private val pinnedApps = ArrayList<LauncherApp>()
+
+    private var drawerOpen = false
+    private var lastLoadedAt = 0L
+
+    private val clockHandler = Handler(Looper.getMainLooper())
+
+    private val clockTicker = object : Runnable {
+        override fun run() {
+            updateClock()
+            clockHandler.postDelayed(this, 15_000L)
+        }
+    }
+
+    private val wallpaperPicker =
+            registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+                wallpaperView.postDelayed({ wallpaperView.reloadWallpaper() }, 300L)
+            }
+
+    private val homeGestureDetector by lazy {
+        GestureDetector(this, FlingListener { e1, e2, _, velocityY ->
+            var handled = false
+            if (e1 != null && e2 != null && !drawerOpen) {
+                val deltaY = e2.y - e1.y
+                if (deltaY < -dp(48) && abs(velocityY) > 180f) {
+                    openDrawer()
+                    handled = true
+                }
+            }
+            handled
+        })
+    }
+
+    private val drawerGestureDetector by lazy {
+        GestureDetector(this, FlingListener { e1, e2, _, velocityY ->
+            var handled = false
+            if (e1 != null && e2 != null && drawerOpen) {
+                val deltaY = e2.y - e1.y
+                if (deltaY > dp(48) && abs(velocityY) > 180f &&
+                                !drawerList.canScrollVertically(-1)) {
+                    closeDrawer()
+                    handled = true
+                }
+            }
+            handled
+        })
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        configureWindow()
+        setContentView(R.layout.activity_launcher)
+        bindViews()
+        prefs = LauncherPrefs(this)
+        setUpDrawer()
+        setUpHome()
+        applyWindowInsets()
+        updateClock()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updateClock()
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastLoadedAt > RELOAD_THROTTLE_MS) {
+            loadApps()
+        }
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        closeDrawer()
+        updateClock()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        clockHandler.removeCallbacks(clockTicker)
+        clockHandler.post(clockTicker)
+    }
+
+    override fun onStop() {
+        clockHandler.removeCallbacks(clockTicker)
+        super.onStop()
+    }
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        homeGestureDetector.onTouchEvent(ev)
+        if (drawerOpen) {
+            drawerGestureDetector.onTouchEvent(ev)
+        }
+        return super.dispatchTouchEvent(ev)
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() {
+        if (drawerOpen) {
+            closeDrawer()
+            return
+        }
+        // A launcher must not close on back while it is the home app.
+        if (isCurrentDefaultHome()) return
+        super.onBackPressed()
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // Setup
+    // ---------------------------------------------------------------------------------------
+
+    private fun configureWindow() {
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+        window.statusBarColor = Color.TRANSPARENT
+        window.navigationBarColor = Color.TRANSPARENT
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode =
+                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
+    }
+
+    private fun bindViews() {
+        homeContainer = findViewById(R.id.homeContainer)
+        drawerContainer = findViewById(R.id.drawerContainer)
+        drawerContent = findViewById(R.id.drawerContent)
+        drawerList = findViewById(R.id.drawerList)
+        drawerSearch = findViewById(R.id.drawerSearch)
+        drawerEmpty = findViewById(R.id.drawerEmpty)
+        homeGrid = findViewById(R.id.homeGrid)
+        dockContainer = findViewById(R.id.dockContainer)
+        clockWidget = findViewById(R.id.clockWidget)
+        clockTime = findViewById(R.id.clockTime)
+        clockDate = findViewById(R.id.clockDate)
+        searchPill = findViewById(R.id.searchPill)
+        wallpaperView = findViewById(R.id.launcherWallpaper)
+    }
+
+    private fun setUpDrawer() {
+        drawerAdapter = DrawerAdapter(
+                onClick = { launchApp(it) },
+                onLongClick = { showAppMenu(it) }
+        )
+        drawerAdapter.iconSizePx = dp(52)
+        drawerList.layoutManager = GridLayoutManager(this, GRID_COLUMNS)
+        drawerList.adapter = drawerAdapter
+        drawerList.itemAnimator = null
+        drawerList.setHasFixedSize(true)
+
+        drawerSearch.doAfterTextChanged { applyFilter() }
+        drawerSearch.setOnEditorActionListener { _, _, _ ->
+            hideKeyboard()
+            true
+        }
+
+        searchPill.setOnClickListener { openDrawer(focusSearch = true) }
+        clockWidget.setOnClickListener { openClock() }
+        homeContainer.setOnLongClickListener {
+            showHomeMenu()
+            true
+        }
+    }
+
+    private fun setUpHome() {
+        homeContainer.isLongClickable = true
+    }
+
+    private fun applyWindowInsets() {
+        ViewCompat.setOnApplyWindowInsetsListener(homeContainer) { view, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(0, bars.top + dp(6), 0, bars.bottom + dp(6))
+            insets
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(drawerContainer) { _, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            drawerContent.setPadding(0, bars.top, 0, max(bars.bottom, ime.bottom))
+            insets
+        }
+        ViewCompat.requestApplyInsets(homeContainer)
+        ViewCompat.requestApplyInsets(drawerContainer)
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // Data
+    // ---------------------------------------------------------------------------------------
+
+    private data class LoadResult(
+            val apps: List<LauncherApp>,
+            val pinned: List<LauncherApp>,
+            val dock: List<LauncherApp>
+    )
+
+    private fun loadApps() {
+        lastLoadedAt = SystemClock.elapsedRealtime()
+        lifecycleScope.launch {
+            try {
+                loadAppsInternal()
+            } catch (t: Throwable) {
+                Log.e(TAG, "Unable to load sandbox apps: ${t.message}")
+            }
+        }
+    }
+
+    private suspend fun loadAppsInternal() {
+        val result = withContext(Dispatchers.IO) {
+            val apps = SandboxAppRepository.loadApps(applicationContext)
+            val settings = SandboxAppRepository.settingsApp(applicationContext)
+
+            val pinned = if (prefs.isCustomized()) {
+                val byKey = HashMap<String, LauncherApp>(apps.size)
+                apps.forEach { byKey[it.key] = it }
+                val resolved = ArrayList<LauncherApp>()
+                resolved.add(settings)
+                val stored = prefs.pinnedKeys()
+                stored.forEach { key -> byKey[key]?.let { resolved.add(it) } }
+                // Drop entries whose app was uninstalled.
+                if (resolved.size - 1 != stored.size) {
+                    prefs.savePinned(resolved.drop(1).map { it.key })
+                }
+                resolved
+            } else {
+                val resolved = ArrayList<LauncherApp>()
+                resolved.add(settings)
+                apps.take(AUTO_HOME_APPS).forEach { resolved.add(it) }
+                resolved
+            }
+
+            // Icons for everything that is visible without opening the drawer.
+            val pinnedKeys = pinned.map { it.key }.toSet()
+            val dock = apps.filterNot { it.key in pinnedKeys }.take(DOCK_MAX_ITEMS)
+            val iconSize = dp(56)
+            AppIconLoader.preload(applicationContext, pinned + dock, iconSize)
+
+            LoadResult(apps, pinned, dock)
+        }
+
+        sandboxApps.clear()
+        sandboxApps.addAll(result.apps)
+        pinnedApps.clear()
+        pinnedApps.addAll(result.pinned)
+
+        buildHomeGrid()
+        buildDock(result.dock)
+        drawerAdapter.submit(sandboxApps, drawerSearch.text?.toString().orEmpty())
+        updateEmptyState()
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // Home
+    // ---------------------------------------------------------------------------------------
+
+    private fun buildHomeGrid() {
+        homeGrid.removeAllViews()
+        val inflater = LayoutInflater.from(this)
+        val iconSize = dp(56)
+        val rows = (pinnedApps.size + GRID_COLUMNS - 1) / GRID_COLUMNS
+
+        for (row in 0 until rows) {
+            val rowView = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+            }
+            for (column in 0 until GRID_COLUMNS) {
+                val index = row * GRID_COLUMNS + column
+                val cell = FrameLayout(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(
+                            0,
+                            LinearLayout.LayoutParams.WRAP_CONTENT,
+                            1f
+                    )
+                }
+                if (index < pinnedApps.size) {
+                    val app = pinnedApps[index]
+                    val item = inflater.inflate(R.layout.item_home_app, cell, false)
+                    val icon = item.findViewById<ImageView>(R.id.appIcon)
+                    val name = item.findViewById<TextView>(R.id.appName)
+                    name.text = app.label
+                    icon.setImageBitmap(AppIconLoader.loadSync(this, app, iconSize))
+                    item.setOnClickListener { launchApp(app) }
+                    item.setOnLongClickListener {
+                        showAppMenu(app)
+                        true
+                    }
+                    cell.addView(
+                            item,
+                            FrameLayout.LayoutParams(
+                                    FrameLayout.LayoutParams.MATCH_PARENT,
+                                    FrameLayout.LayoutParams.WRAP_CONTENT
+                            )
+                    )
+                }
+                rowView.addView(cell)
+            }
+            homeGrid.addView(rowView)
+        }
+    }
+
+    private fun buildDock(dockApps: List<LauncherApp>) {
+        dockContainer.removeAllViews()
+        if (dockApps.isEmpty()) {
+            dockContainer.visibility = View.GONE
+            return
+        }
+        dockContainer.visibility = View.VISIBLE
+        val inflater = LayoutInflater.from(this)
+        val iconSize = dp(56)
+        for (app in dockApps) {
+            val item = inflater.inflate(R.layout.item_dock_app, dockContainer, false)
+            val icon = item.findViewById<ImageView>(R.id.appIcon)
+            icon.setImageBitmap(AppIconLoader.loadSync(this, app, iconSize))
+            item.layoutParams = LinearLayout.LayoutParams(
+                    0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    1f
+            )
+            item.setOnClickListener { launchApp(app) }
+            item.setOnLongClickListener {
+                showAppMenu(app)
+                true
+            }
+            dockContainer.addView(item)
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // Drawer
+    // ---------------------------------------------------------------------------------------
+
+    private fun openDrawer(focusSearch: Boolean = false) {
+        if (drawerOpen) {
+            if (focusSearch) focusSearchField()
+            return
+        }
+        drawerOpen = true
+        drawerContainer.animate().cancel()
+        drawerContainer.visibility = View.VISIBLE
+        drawerContainer.alpha = 0f
+        drawerContainer.translationY = dp(28).toFloat()
+        ViewCompat.requestApplyInsets(drawerContainer)
+        drawerContainer.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setDuration(200L)
+                .setInterpolator(DecelerateInterpolator())
+                .start()
+        homeContainer.animate()
+                .scaleX(0.93f)
+                .scaleY(0.93f)
+                .alpha(0.35f)
+                .setDuration(220L)
+                .start()
+        if (focusSearch) {
+            focusSearchField()
+        }
+    }
+
+    private fun closeDrawer() {
+        if (!drawerOpen) return
+        drawerOpen = false
+        hideKeyboard()
+        drawerSearch.setText("")
+        drawerContainer.animate()
+                .alpha(0f)
+                .translationY(dp(28).toFloat())
+                .setDuration(160L)
+                .withEndAction {
+                    // Ignore the end action if the drawer was reopened meanwhile.
+                    if (!drawerOpen) {
+                        drawerContainer.visibility = View.GONE
+                        drawerContainer.alpha = 1f
+                        drawerContainer.translationY = 0f
+                    }
+                }
+                .start()
+        homeContainer.animate()
+                .scaleX(1f)
+                .scaleY(1f)
+                .alpha(1f)
+                .setDuration(200L)
+                .start()
+    }
+
+    private fun hideDrawerImmediately() {
+        if (!drawerOpen) return
+        drawerOpen = false
+        hideKeyboard()
+        drawerSearch.setText("")
+        drawerContainer.animate().cancel()
+        drawerContainer.alpha = 1f
+        drawerContainer.translationY = 0f
+        drawerContainer.visibility = View.GONE
+        homeContainer.animate().cancel()
+        homeContainer.scaleX = 1f
+        homeContainer.scaleY = 1f
+        homeContainer.alpha = 1f
+    }
+
+    private fun focusSearchField() {
+        drawerSearch.post {
+            drawerSearch.requestFocus()
+            val imm = getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager
+            imm?.showSoftInput(drawerSearch, InputMethodManager.SHOW_IMPLICIT)
+        }
+    }
+
+    private fun hideKeyboard() {
+        try {
+            val imm = getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager
+            imm?.hideSoftInputFromWindow(drawerSearch.windowToken, 0)
+            drawerSearch.clearFocus()
+        } catch (t: Throwable) {
+            Log.w(TAG, "Unable to hide keyboard: ${t.message}")
+        }
+    }
+
+    private fun applyFilter() {
+        if (!::drawerAdapter.isInitialized) return
+        drawerAdapter.applyQuery(drawerSearch.text?.toString().orEmpty())
+        updateEmptyState()
+    }
+
+    private fun updateEmptyState() {
+        if (!::drawerEmpty.isInitialized) return
+        when {
+            sandboxApps.isEmpty() -> {
+                drawerEmpty.setText(R.string.launcher_empty_sandbox)
+                drawerEmpty.visibility = View.VISIBLE
+            }
+            drawerAdapter.visibleCount == 0 -> {
+                drawerEmpty.setText(R.string.launcher_no_apps)
+                drawerEmpty.visibility = View.VISIBLE
+            }
+            else -> {
+                drawerEmpty.visibility = View.GONE
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // Actions
+    // ---------------------------------------------------------------------------------------
+
+    private fun launchApp(app: LauncherApp) {
+        hideDrawerImmediately()
+        if (app.isSettings) {
+            openSettings()
+            return
+        }
+        lifecycleScope.launch {
+            val launched = withContext(Dispatchers.IO) {
+                try {
+                    BlackBoxCore.get().launchApk(app.packageName, app.userId)
+                } catch (t: Throwable) {
+                    Log.w(TAG, "Unable to start ${app.packageName}: ${t.message}")
+                    false
+                }
+            }
+            if (!launched) {
+                toast(getString(R.string.launcher_start_failed, app.label))
+            }
+        }
+    }
+
+    private fun openSettings() {
+        try {
+            SettingActivity.start(this)
+        } catch (t: Throwable) {
+            Log.e(TAG, "Unable to open settings: ${t.message}")
+            toast(getString(R.string.launcher_start_failed, getString(R.string.launcher_settings_label)))
+        }
+    }
+
+    private fun openAppManager() {
+        try {
+            startActivity(Intent(this, WelcomeActivity::class.java))
+        } catch (t: Throwable) {
+            Log.e(TAG, "Unable to open the app manager: ${t.message}")
+            toast(getString(R.string.launcher_start_failed, getString(R.string.launcher_app_manager)))
+        }
+    }
+
+    private fun openClock() {
+        try {
+            startActivity(Intent(android.provider.AlarmClock.ACTION_SHOW_ALARMS))
+        } catch (t: Throwable) {
+            Log.w(TAG, "No clock app: ${t.message}")
+            toast(getString(R.string.launcher_start_failed, getString(R.string.launcher_clock_label)))
+        }
+    }
+
+    private fun showHomeMenu() {
+        val items = arrayOf(
+                getString(R.string.launcher_open_drawer),
+                getString(R.string.launcher_app_manager),
+                getString(R.string.launcher_change_wallpaper)
+        )
+        AlertDialog.Builder(this)
+                .setItems(items) { _, which ->
+                    when (which) {
+                        0 -> openDrawer()
+                        1 -> openAppManager()
+                        2 -> changeWallpaper()
+                    }
+                }
+                .show()
+    }
+
+    private fun changeWallpaper() {
+        try {
+            wallpaperPicker.launch(Intent(Intent.ACTION_SET_WALLPAPER))
+        } catch (t: Throwable) {
+            Log.w(TAG, "No wallpaper picker: ${t.message}")
+            toast(getString(R.string.launcher_wallpaper_failed))
+        }
+    }
+
+    private fun showAppMenu(app: LauncherApp) {
+        val labels = ArrayList<String>()
+        val actions = ArrayList<() -> Unit>()
+
+        if (app.isSettings) {
+            labels.add(getString(R.string.launcher_open_settings))
+            actions.add { openSettings() }
+            labels.add(getString(R.string.launcher_app_manager))
+            actions.add { openAppManager() }
+        } else {
+            labels.add(getString(R.string.launcher_open))
+            actions.add { launchApp(app) }
+
+            val pinned = pinnedApps.any { it.key == app.key }
+            if (pinned) {
+                labels.add(getString(R.string.launcher_remove_from_home))
+                actions.add { removeFromHome(app) }
+            } else {
+                labels.add(getString(R.string.launcher_add_to_home))
+                actions.add { addToHome(app) }
+            }
+
+            labels.add(getString(R.string.launcher_uninstall))
+            actions.add { confirmUninstall(app) }
+        }
+
+        AlertDialog.Builder(this)
+                .setTitle(app.label)
+                .setItems(labels.toTypedArray()) { _, which ->
+                    actions.getOrNull(which)?.invoke()
+                }
+                .show()
+    }
+
+    private fun addToHome(app: LauncherApp) {
+        if (pinnedApps.any { it.key == app.key }) {
+            toast(getString(R.string.launcher_already_on_home))
+            return
+        }
+        if (pinnedApps.size >= MAX_CUSTOM_HOME_ITEMS) {
+            toast(getString(R.string.launcher_home_full))
+            return
+        }
+        val keys = pinnedApps.filterNot { it.isSettings }.map { it.key }.toMutableList()
+        keys.add(app.key)
+        prefs.savePinned(keys)
+        loadApps()
+        toast(getString(R.string.launcher_added_to_home, app.label))
+    }
+
+    private fun removeFromHome(app: LauncherApp) {
+        val keys = pinnedApps.filterNot { it.isSettings }.map { it.key }.filterNot { it == app.key }
+        prefs.savePinned(keys)
+        loadApps()
+        toast(getString(R.string.launcher_removed_from_home))
+    }
+
+    private fun confirmUninstall(app: LauncherApp) {
+        AlertDialog.Builder(this)
+                .setTitle(app.label)
+                .setMessage(getString(R.string.launcher_uninstall_message, app.label))
+                .setPositiveButton(R.string.launcher_uninstall) { _, _ -> uninstallApp(app) }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+    }
+
+    private fun uninstallApp(app: LauncherApp) {
+        lifecycleScope.launch {
+            val removed = withContext(Dispatchers.IO) {
+                try {
+                    BlackBoxCore.get().uninstallPackageAsUser(app.packageName, app.userId)
+                    true
+                } catch (t: Throwable) {
+                    Log.w(TAG, "Unable to uninstall ${app.packageName}: ${t.message}")
+                    false
+                }
+            }
+            if (removed) {
+                toast(getString(R.string.launcher_uninstalled, app.label))
+                loadApps()
+            } else {
+                toast(getString(R.string.launcher_uninstall_failed, app.label))
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // Clock / system
+    // ---------------------------------------------------------------------------------------
+
+    private fun updateClock() {
+        if (!::clockTime.isInitialized) return
+        try {
+            val now = Calendar.getInstance()
+            val locale = Locale.getDefault()
+            val timePattern =
+                    if (android.text.format.DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm"
+            clockTime.text = SimpleDateFormat(timePattern, locale).format(now.time)
+
+            val datePattern = android.text.format.DateFormat
+                    .getBestDateTimePattern(locale, "MMMdEEE")
+            clockDate.text = SimpleDateFormat(datePattern, locale).format(now.time)
+        } catch (t: Throwable) {
+            Log.w(TAG, "Unable to update clock: ${t.message}")
+        }
+    }
+
+    private fun isCurrentDefaultHome(): Boolean {
+        return try {
+            val homeIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+            val info = packageManager.resolveActivity(
+                    homeIntent,
+                    android.content.pm.PackageManager.MATCH_DEFAULT_ONLY
+            )
+            info?.activityInfo?.packageName == packageName
+        } catch (t: Throwable) {
+            false
+        }
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    private fun toast(message: String) {
+        try {
+            Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+        } catch (t: Throwable) {
+            Log.w(TAG, "Unable to show toast: ${t.message}")
+        }
+    }
+
+    /**
+     * Minimal gesture listener. Only flings matter here; implementing [GestureDetector.OnGestureListener]
+     * directly keeps the class independent of the platform convenience subclass.
+     */
+    private class FlingListener(
+            private val onFlingAction: (MotionEvent?, MotionEvent?, Float, Float) -> Boolean
+    ) : GestureDetector.OnGestureListener {
+
+        override fun onDown(e: MotionEvent): Boolean = false
+
+        override fun onShowPress(e: MotionEvent) = Unit
+
+        override fun onSingleTapUp(e: MotionEvent): Boolean = false
+
+        override fun onScroll(
+                e1: MotionEvent?,
+                e2: MotionEvent,
+                distanceX: Float,
+                distanceY: Float
+        ): Boolean = false
+
+        override fun onLongPress(e: MotionEvent) = Unit
+
+        override fun onFling(
+                e1: MotionEvent?,
+                e2: MotionEvent,
+                velocityX: Float,
+                velocityY: Float
+        ): Boolean = onFlingAction(e1, e2, velocityX, velocityY)
+    }
+}

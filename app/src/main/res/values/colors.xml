@@ -11,4 +11,5 @@
     <color name="launcher_text_secondary">#B8FFFFFF</color>
     <color name="launcher_surface">#1FFFFFFF</color>
     <color name="launcher_ripple">#33FFFFFF</color>
+    <color name="launcher_loading_bg">#FF101114</color>
 </resources>

@@ -42,4 +42,12 @@
         <item name="android:windowNoTitle">true</item>
         <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
     </style>
+
+    <style name="Theme.BlackBox.Loading" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="android:windowBackground">@color/launcher_loading_bg</item>
+        <item name="android:statusBarColor">@color/launcher_loading_bg</item>
+        <item name="android:navigationBarColor">@color/launcher_loading_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
 </resources>

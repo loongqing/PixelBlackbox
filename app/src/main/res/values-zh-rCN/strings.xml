@@ -95,4 +95,6 @@
     <string name="launcher_session_title">沙盒应用正在运行</string>
     <string name="launcher_session_text">%1$s 正在运行，点按返回桌面。</string>
     <string name="launcher_back_to_home">返回桌面</string>
+    <string name="launcher_cancel">取消</string>
+    <string name="fake_location_summary">为沙盒应用设置虚拟位置</string>
 </resources>

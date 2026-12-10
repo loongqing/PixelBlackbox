@@ -24,6 +24,8 @@ class DrawerAdapter(
 
     var iconSizePx: Int = 0
 
+    var showUserBadges: Boolean = false
+
     var visibleCount: Int = 0
         private set
 
@@ -66,9 +68,11 @@ class DrawerAdapter(
 
         private val icon: ImageView = itemView.findViewById(R.id.appIcon)
         private val label: TextView = itemView.findViewById(R.id.appName)
+        private val badge: TextView = itemView.findViewById(R.id.userBadge)
 
         fun bind(app: LauncherApp) {
             label.text = app.label
+            LauncherUserBadge.bind(badge, app.userId, showUserBadges)
             val size = if (iconSizePx > 0) iconSizePx else icon.layoutParams.width
             AppIconLoader.loadAsync(itemView.context, app, size, icon)
             itemView.setOnClickListener { onClick(app) }

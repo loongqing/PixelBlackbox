@@ -29,8 +29,8 @@ settings screen is a regular app icon on the home screen.
 
 *   **Sandbox home screen**: clock / at-a-glance widget (tap to open the clock app), a 4-column
     grid of sandbox apps, a rounded search pill and a dock. Every space (BlackBox user) is
-    scanned; an app installed in several spaces is shown once and started in the space with the
-    lowest user id.
+    scanned; an app installed in several spaces is listed once per space, with a colored badge
+    showing the space number on the bottom end corner of its icon.
 *   **App drawer**: swipe up anywhere on the home screen, or tap the search pill. Every launchable
     sandbox app is listed alphabetically (locale-aware collation) and can be filtered by name or
     package.
@@ -43,10 +43,12 @@ settings screen is a regular app icon on the home screen.
     `Settings -> App manager`, from the long-press menu of the settings icon, or from the home
     screen long-press menu. `WelcomeActivity` still prepares the app list before `MainActivity`,
     so the install picker keeps working. Sandbox apps are listed as rows (icon, app name, package
-    name) and can still be reordered by dragging.
-*   **Starting feedback**: tapping an app immediately shows a "Starting <app>" overlay with the
-    app icon and a spinner; the BlackBox launch screen now draws its icon, name and progress
-    indicator at once instead of a blank white window.
+    name) and can still be reordered by dragging. The toolbar overflow menu was removed; fake
+    location, the source link and the Telegram group now live in the settings screen.
+*   **Starting feedback**: tapping an app opens a dedicated loading page (icon, "Starting <app>",
+    spinner and a cancel button) that stays in front until the sandbox app takes over, so no empty
+    home screen is visible. The BlackBox launch screen also draws its icon, name and progress
+    indicator immediately instead of a blank white window.
 *   **Returning to the launcher**: sandbox apps run in their own tasks and appear in the system
     recents (labelled `[B0]AppName`), and the launcher itself is no longer excluded from recents.
     While a sandbox app runs, a low priority "Back to launcher" notification is available as a
@@ -66,13 +68,15 @@ settings screen is a regular app icon on the home screen.
 
 *   `app/src/main/java/top/niunaijun/blackboxa/view/launcher/LauncherActivity.kt` - home screen,
     drawer, gestures, insets, sandbox launching and menus.
-*   `SandboxAppRepository.kt`, `LauncherApp.kt`, `LauncherPrefs.kt` - sandbox app listing across
-    spaces, the app model and layout persistence.
-*   `AppIconLoader.kt`, `LauncherWallpaperView.kt`, `DrawerAdapter.kt` - icon masking/caching,
-    wallpaper backdrop and drawer list.
-*   `app/src/main/res/layout/activity_launcher.xml` and the `item_*_app.xml` layouts,
-    `bg_launcher_*.xml` / `ic_launcher_search.xml` drawables, launcher colors, strings
-    (en / zh-rCN / zh-rTW) and the `Theme.BlackBox.Launcher` theme.
+*   `SandboxAppRepository.kt`, `LauncherApp.kt`, `LauncherPrefs.kt`, `LauncherUserBadge.kt` -
+    sandbox app listing across spaces, the app model, layout persistence and the space badges.
+*   `AppIconLoader.kt`, `LaunchLoadingActivity.kt`, `LauncherWallpaperView.kt`, `DrawerAdapter.kt` -
+    icon masking/caching, the launch loading page, wallpaper backdrop and drawer list.
+*   `app/src/main/res/layout/activity_launcher.xml`, `activity_launch_loading.xml` and the
+    `item_*_app.xml` layouts, `bg_launcher_*.xml` / `bg_user_badge.xml` / `ic_launcher_search.xml`
+    drawables, launcher colors, strings (en / zh-rCN / zh-rTW) and the launcher themes.
+*   Launcher icon: adaptive icon (`mipmap-anydpi-v26` / `-v33` with a monochrome layer) plus
+    regenerated legacy PNGs - a dark blue gradient tile with a 2x2 app grid.
 *   `app/src/main/res/xml/setting.xml`, `SettingFragment.kt` - "App manager" entry.
 *   `app/src/main/AndroidManifest.xml` - `LauncherActivity` is the `MAIN`/`LAUNCHER` (and `HOME`)
     entry; `WelcomeActivity` is not exported and has no launcher filter.

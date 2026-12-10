@@ -1,6 +1,7 @@
 package top.niunaijun.blackboxa.view.setting
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
@@ -8,6 +9,7 @@ import top.niunaijun.blackbox.BlackBoxCore
 import top.niunaijun.blackboxa.R
 import top.niunaijun.blackboxa.app.AppManager
 import top.niunaijun.blackboxa.util.toast
+import top.niunaijun.blackboxa.view.fake.FakeManagerActivity
 import top.niunaijun.blackboxa.view.gms.GmsManagerActivity
 import top.niunaijun.blackboxa.view.main.WelcomeActivity
 
@@ -17,6 +19,7 @@ class SettingFragment : PreferenceFragmentCompat() {
         setPreferencesFromResource(R.xml.setting, rootKey)
 
         initAppManager()
+        initTools()
 
         initGms()
 
@@ -56,6 +59,32 @@ class SettingFragment : PreferenceFragmentCompat() {
         appManagerPreference.setOnPreferenceClickListener {
             startActivity(Intent(requireContext(), WelcomeActivity::class.java))
             true
+        }
+    }
+
+    private fun initTools() {
+        findPreference<Preference>("fake_location")?.setOnPreferenceClickListener {
+            startActivity(
+                    Intent(requireContext(), FakeManagerActivity::class.java)
+                            .putExtra("userID", 0)
+            )
+            true
+        }
+        findPreference<Preference>("open_source")?.setOnPreferenceClickListener {
+            openUrl("https://github.com/loongqing/PixelBlackbox")
+            true
+        }
+        findPreference<Preference>("telegram_group")?.setOnPreferenceClickListener {
+            openUrl("https://t.me/newblackboxa")
+            true
+        }
+    }
+
+    private fun openUrl(url: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (t: Throwable) {
+            toast(R.string.start_fail)
         }
     }
 

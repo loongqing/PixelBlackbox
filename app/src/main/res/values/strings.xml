@@ -99,4 +99,6 @@
     <string name="launcher_session_title">Sandbox app running</string>
     <string name="launcher_session_text">%1$s is running. Tap to return to the launcher.</string>
     <string name="launcher_back_to_home">Back to launcher</string>
+    <string name="launcher_cancel">Cancel</string>
+    <string name="fake_location_summary">Fake GPS for sandboxed apps</string>
 </resources>

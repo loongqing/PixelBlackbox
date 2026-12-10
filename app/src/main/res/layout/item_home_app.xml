@@ -11,12 +11,30 @@
     android:paddingTop="10dp"
     android:paddingBottom="6dp">
 
-    <ImageView
-        android:id="@+id/appIcon"
-        android:layout_width="56dp"
-        android:layout_height="56dp"
-        android:importantForAccessibility="no"
-        tools:src="@mipmap/ic_launcher" />
+    <FrameLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+
+        <ImageView
+            android:id="@+id/appIcon"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:importantForAccessibility="no"
+            tools:src="@mipmap/ic_launcher" />
+
+        <TextView
+            android:id="@+id/userBadge"
+            android:layout_width="17dp"
+            android:layout_height="17dp"
+            android:layout_gravity="bottom|end"
+            android:background="@drawable/bg_user_badge"
+            android:gravity="center"
+            android:textColor="@color/launcher_text_primary"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            tools:text="1" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/appName"

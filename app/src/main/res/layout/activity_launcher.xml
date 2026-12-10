@@ -215,40 +215,4 @@
         </LinearLayout>
     </LinearLayout>
 
-    <LinearLayout
-        android:id="@+id/loadingOverlay"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="#E60A0B10"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:visibility="gone">
-
-        <ImageView
-            android:id="@+id/loadingIcon"
-            android:layout_width="72dp"
-            android:layout_height="72dp"
-            android:importantForAccessibility="no" />
-
-        <TextView
-            android:id="@+id/loadingLabel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:gravity="center"
-            android:maxLines="2"
-            android:paddingStart="40dp"
-            android:paddingEnd="40dp"
-            android:textColor="@color/launcher_text_primary"
-            android:textSize="15sp" />
-
-        <ProgressBar
-            android:id="@+id/loadingSpinner"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
-            android:layout_marginTop="20dp"
-            android:indeterminateTint="@color/launcher_text_primary" />
-    </LinearLayout>
 </FrameLayout>

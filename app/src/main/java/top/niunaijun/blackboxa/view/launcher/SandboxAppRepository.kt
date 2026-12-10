@@ -11,10 +11,10 @@ import java.util.Locale
 /**
  * Lists the applications installed inside the BlackBox sandbox.
  *
- * Every sandbox space (BlackBox user) is scanned. An app that is installed in more than one space
- * is shown once and started in the space with the lowest user id, which keeps the launcher free of
- * duplicate icons. Only apps with a launch intent are listed, because those are the only ones the
- * launcher can actually start.
+ * Every sandbox space (BlackBox user) is scanned. An app installed in several spaces is listed
+ * once per space so the launcher can show a space badge on each icon and start the right one.
+ * Only apps with a launch intent are listed, because those are the only ones the launcher can
+ * actually start.
  *
  * All methods block (they talk to the BlackBox service) and must be called off the main thread.
  */
@@ -33,29 +33,33 @@ object SandboxAppRepository {
 
         val hostPackage = context.packageName
         val userIds = loadUserIds(core)
-        val byPackage = LinkedHashMap<String, LauncherApp>(32)
+        val apps = ArrayList<LauncherApp>(32)
 
         for (userId in userIds) {
             val installed = queryInstalledApplications(core, userId) ?: continue
             for (info in installed) {
                 val packageName = info.packageName?.trim().orEmpty()
                 if (packageName.isEmpty() || packageName == hostPackage) continue
-                // Already listed from a lower space.
-                if (byPackage.containsKey(packageName)) continue
                 if (!isLaunchable(core, packageName, userId)) continue
 
-                byPackage[packageName] = LauncherApp(
-                        key = LauncherApp.keyOf(packageName, userId),
-                        packageName = packageName,
-                        label = loadLabel(info) ?: packageName,
-                        userId = userId,
-                        applicationInfo = info
+                apps.add(
+                        LauncherApp(
+                                key = LauncherApp.keyOf(packageName, userId),
+                                packageName = packageName,
+                                label = loadLabel(info) ?: packageName,
+                                userId = userId,
+                                applicationInfo = info
+                        )
                 )
             }
         }
 
         val collator = Collator.getInstance(Locale.getDefault())
-        return byPackage.values.sortedWith { left, right -> collator.compare(left.label, right.label) }
+        apps.sortWith { left, right ->
+            val byLabel = collator.compare(left.label, right.label)
+            if (byLabel != 0) byLabel else left.userId.compareTo(right.userId)
+        }
+        return apps
     }
 
     fun settingsApp(context: Context): LauncherApp {

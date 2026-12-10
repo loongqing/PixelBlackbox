@@ -50,6 +50,11 @@
             </intent-filter>
         </activity>
         <activity
+            android:name=".view.launcher.LaunchLoadingActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@style/Theme.BlackBox.Loading" />
+        <activity
             android:name=".view.main.WelcomeActivity"
             android:exported="false"
             android:launchMode="singleTop"

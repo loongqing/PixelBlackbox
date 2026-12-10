@@ -12,6 +12,11 @@
     <PreferenceCategory app:title="@string/other">
 
         <Preference
+                android:key="fake_location"
+                android:title="@string/fake_location"
+                android:summary="@string/fake_location_summary" />
+
+        <Preference
                 android:key="gms_manager"
                 android:title="@string/gms_manager"
                 android:summary="@string/jump_gms"/>
@@ -41,6 +46,14 @@
                 android:title="Send Logs"
                 android:summary="Upload debug logs to developer" />
 
+
+        <Preference
+                android:key="open_source"
+                android:title="@string/open_source_path" />
+
+        <Preference
+                android:key="telegram_group"
+                android:title="@string/tg_group" />
     </PreferenceCategory>
 
 </PreferenceScreen>

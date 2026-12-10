@@ -78,9 +78,6 @@ class LauncherActivity : AppCompatActivity() {
     private lateinit var clockDate: TextView
     private lateinit var searchPill: LinearLayout
     private lateinit var wallpaperView: LauncherWallpaperView
-    private lateinit var loadingOverlay: LinearLayout
-    private lateinit var loadingIcon: ImageView
-    private lateinit var loadingLabel: TextView
 
     private lateinit var prefs: LauncherPrefs
     private lateinit var drawerAdapter: DrawerAdapter
@@ -90,6 +87,7 @@ class LauncherActivity : AppCompatActivity() {
 
     private var drawerOpen = false
     private var lastLoadedAt = 0L
+    private var showUserBadges = false
 
     private val clockHandler = Handler(Looper.getMainLooper())
 
@@ -149,7 +147,6 @@ class LauncherActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        hideLoadingOverlay()
         SandboxSessionNotifier.cancel(this)
         updateClock()
         val now = SystemClock.elapsedRealtime()
@@ -228,9 +225,6 @@ class LauncherActivity : AppCompatActivity() {
         clockDate = findViewById(R.id.clockDate)
         searchPill = findViewById(R.id.searchPill)
         wallpaperView = findViewById(R.id.launcherWallpaper)
-        loadingOverlay = findViewById(R.id.loadingOverlay)
-        loadingIcon = findViewById(R.id.loadingIcon)
-        loadingLabel = findViewById(R.id.loadingLabel)
     }
 
     private fun setUpDrawer() {
@@ -285,7 +279,8 @@ class LauncherActivity : AppCompatActivity() {
     private data class LoadResult(
             val apps: List<LauncherApp>,
             val pinned: List<LauncherApp>,
-            val dock: List<LauncherApp>
+            val dock: List<LauncherApp>,
+            val showUserBadges: Boolean
     )
 
     private fun loadApps() {
@@ -328,17 +323,20 @@ class LauncherActivity : AppCompatActivity() {
             val dock = apps.filterNot { it.key in pinnedKeys }.take(DOCK_MAX_ITEMS)
             val iconSize = dp(56)
             AppIconLoader.preload(applicationContext, pinned + dock, iconSize)
+            val showBadges = apps.map { it.userId }.distinct().size > 1
 
-            LoadResult(apps, pinned, dock)
+            LoadResult(apps, pinned, dock, showBadges)
         }
 
         sandboxApps.clear()
         sandboxApps.addAll(result.apps)
         pinnedApps.clear()
         pinnedApps.addAll(result.pinned)
+        showUserBadges = result.showUserBadges
 
         buildHomeGrid()
         buildDock(result.dock)
+        drawerAdapter.showUserBadges = showUserBadges
         drawerAdapter.submit(sandboxApps, drawerSearch.text?.toString().orEmpty())
         updateEmptyState()
     }
@@ -375,8 +373,10 @@ class LauncherActivity : AppCompatActivity() {
                     val item = inflater.inflate(R.layout.item_home_app, cell, false)
                     val icon = item.findViewById<ImageView>(R.id.appIcon)
                     val name = item.findViewById<TextView>(R.id.appName)
+                    val badge = item.findViewById<TextView>(R.id.userBadge)
                     name.text = app.label
                     icon.setImageBitmap(AppIconLoader.loadSync(this, app, iconSize))
+                    LauncherUserBadge.bind(badge, app.userId, showUserBadges)
                     item.setOnClickListener { launchApp(app) }
                     item.setOnLongClickListener {
                         showAppMenu(app)
@@ -408,7 +408,9 @@ class LauncherActivity : AppCompatActivity() {
         for (app in dockApps) {
             val item = inflater.inflate(R.layout.item_dock_app, dockContainer, false)
             val icon = item.findViewById<ImageView>(R.id.appIcon)
+            val badge = item.findViewById<TextView>(R.id.userBadge)
             icon.setImageBitmap(AppIconLoader.loadSync(this, app, iconSize))
+            LauncherUserBadge.bind(badge, app.userId, showUserBadges)
             item.layoutParams = LinearLayout.LayoutParams(
                     0,
                     LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -547,23 +549,13 @@ class LauncherActivity : AppCompatActivity() {
             openSettings()
             return
         }
-        // Immediate feedback while the sandbox spins up the app.
-        showLoadingOverlay(app)
-        lifecycleScope.launch {
-            val launched = withContext(Dispatchers.IO) {
-                try {
-                    BlackBoxCore.get().launchApk(app.packageName, app.userId)
-                } catch (t: Throwable) {
-                    Log.w(TAG, "Unable to start ${app.packageName}: ${t.message}")
-                    false
-                }
-            }
-            if (launched) {
-                SandboxSessionNotifier.show(this@LauncherActivity, app.label)
-            } else {
-                hideLoadingOverlay()
-                toast(getString(R.string.launcher_start_failed, app.label))
-            }
+        // A dedicated loading page stays in front until the sandbox app takes over.
+        val icon = AppIconLoader.loadSync(this, app, dp(72))
+        try {
+            LaunchLoadingActivity.start(this, app, icon)
+        } catch (t: Throwable) {
+            Log.e(TAG, "Unable to open the loading page: ${t.message}")
+            toast(getString(R.string.launcher_start_failed, app.label))
         }
     }
 
@@ -737,22 +729,6 @@ class LauncherActivity : AppCompatActivity() {
             info?.activityInfo?.packageName == packageName
         } catch (t: Throwable) {
             false
-        }
-    }
-
-    private fun showLoadingOverlay(app: LauncherApp) {
-        try {
-            loadingLabel.text = getString(R.string.launcher_loading, app.label)
-            loadingIcon.setImageBitmap(AppIconLoader.loadSync(this, app, dp(64)))
-            loadingOverlay.visibility = View.VISIBLE
-        } catch (t: Throwable) {
-            Log.w(TAG, "Unable to show the loading overlay: ${t.message}")
-        }
-    }
-
-    private fun hideLoadingOverlay() {
-        if (::loadingOverlay.isInitialized) {
-            loadingOverlay.visibility = View.GONE
         }
     }
 

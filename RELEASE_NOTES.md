@@ -1,5 +1,42 @@
 # Release Notes - NewBlackbox
 
+## Version: Launcher Polish (2026-12-11)
+
+### Improvements
+
+#### Loading Page That Stays
+Tapping a launcher icon now starts `LaunchLoadingActivity`, a dedicated full-screen loading page
+(icon, "Starting <app>", spinner, cancel) that remains in front until the sandbox app or the
+BlackBox launch screen takes over. It closes itself when it loses focus and gives up after a
+timeout, so the empty home screen can no longer flash between the tap and the app.
+
+#### App Manager Cleanup
+- The toolbar overflow menu was removed from `MainActivity`.
+- Fake location moved to Settings; the source link and Telegram group moved there too.
+- The sandbox app list is a row list (icon, name, package name) with drag-to-reorder.
+
+#### Per-Space Badges
+Sandbox apps are listed once per space instead of once per package. When apps exist in more than
+one space, each icon shows a small colored badge with the space number on its bottom end corner,
+so the same app in different spaces is distinguishable.
+
+#### New App Icon
+Replaced the launcher icon with an adaptive icon (rounded tiles on a dark blue gradient, teal
+accent tile) plus regenerated legacy PNGs for every density, including round variants and a
+monochrome layer for themed icons (Android 13+).
+
+**Files Changed:**
+- `app/src/main/java/top/niunaijun/blackboxa/view/launcher/LaunchLoadingActivity.kt` (new),
+  `LauncherUserBadge.kt` (new), `LauncherActivity.kt`, `SandboxAppRepository.kt`,
+  `DrawerAdapter.kt`
+- `app/src/main/java/top/niunaijun/blackboxa/view/main/MainActivity.kt`,
+  `view/setting/SettingFragment.kt`
+- `app/src/main/res/layout/activity_launch_loading.xml`, `item_*_app.xml`,
+  `drawable/bg_user_badge.xml`, launcher icon resources
+- `app/src/main/AndroidManifest.xml`, `res/xml/setting.xml`, strings (en / zh-rCN / zh-rTW)
+
+---
+
 ## Version: Launcher Usability Update (2026-12-11)
 
 ### Improvements

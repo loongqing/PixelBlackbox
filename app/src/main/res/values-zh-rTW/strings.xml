@@ -88,4 +88,10 @@
     <string name="launcher_empty_sandbox">沙盒裡還沒有應用程式。\n開啟「BlackBox 設定 → 應用程式管理」匯入 APK。</string>
     <string name="app_manager">應用程式管理</string>
     <string name="app_manager_summary">安裝、啟動和管理沙盒應用程式</string>
+    <string name="launcher_loading">正在啟動 %1$s…</string>
+    <string name="launcher_task_label">BlackBox 桌面</string>
+    <string name="launcher_session_channel">沙盒執行狀態</string>
+    <string name="launcher_session_title">沙盒應用程式正在執行</string>
+    <string name="launcher_session_text">%1$s 正在執行，點按返回桌面。</string>
+    <string name="launcher_back_to_home">返回桌面</string>
 </resources>

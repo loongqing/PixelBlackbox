@@ -93,4 +93,10 @@
     <string name="launcher_empty_sandbox">No apps in the sandbox yet.\nOpen BlackBox Settings → App manager to import APKs.</string>
     <string name="app_manager">App manager</string>
     <string name="app_manager_summary">Install, launch and manage sandbox apps</string>
+    <string name="launcher_loading">Starting %1$s…</string>
+    <string name="launcher_task_label">BlackBox Home</string>
+    <string name="launcher_session_channel">Sandbox session</string>
+    <string name="launcher_session_title">Sandbox app running</string>
+    <string name="launcher_session_text">%1$s is running. Tap to return to the launcher.</string>
+    <string name="launcher_back_to_home">Back to launcher</string>
 </resources>

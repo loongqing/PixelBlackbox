@@ -1,5 +1,45 @@
 # Release Notes - NewBlackbox
 
+## Version: Launcher Usability Update (2026-12-11)
+
+### Improvements
+
+#### App Manager Uses A List
+The sandbox app list in the management UI (`AppsFragment`) is now a vertical list instead of a
+4-column grid. Each row shows the icon, app name and package name, and drag-to-reorder keeps
+working.
+
+#### Loading Page Instead Of A Blank Screen
+- The launcher shows a "Starting <app>" overlay (app icon, name, spinner) immediately after an
+  icon is tapped.
+- The BlackBox launch screen (`Bcore` `LauncherActivity`) calls `setContentView` before its
+  package queries and now shows the app icon, name and an indeterminate progress bar right away,
+  removing the blank white window.
+
+#### Return To The Launcher / System Recents
+- `LauncherActivity` is no longer `excludeFromRecents`, so the launcher task can be picked from
+  the system recents.
+- Sandbox apps already launch in their own tasks (`MULTIPLE_TASK` / `NEW_DOCUMENT` in
+  `ActivityStack`), with a per-app task description, so the host recents can switch between them.
+- While a sandbox app runs, a low priority notification with a "Back to launcher" action is
+  posted; tapping the notification or the action brings the launcher back. The notification is
+  cancelled when the launcher resumes.
+- The launcher task description is set to "BlackBox Home" for the recents card.
+
+**Files Changed:**
+- `app/src/main/java/top/niunaijun/blackboxa/view/apps/AppsAdapter.kt`,
+  `AppsFragment.kt`, `app/src/main/res/layout/item_app.xml`
+- `app/src/main/java/top/niunaijun/blackboxa/view/launcher/LauncherActivity.kt`,
+  `SandboxSessionNotifier.kt` (new)
+- `app/src/main/res/layout/activity_launcher.xml`,
+  `app/src/main/res/drawable/ic_notification_sandbox.xml` (new)
+- `app/src/main/AndroidManifest.xml`
+- `Bcore/src/main/java/top/niunaijun/blackbox/app/LauncherActivity.java`,
+  `Bcore/src/main/res/layout/activity_launcher.xml`
+- strings (en / zh-rCN / zh-rTW)
+
+---
+
 ## Version: Sandbox Launcher Home (2026-12-11)
 
 ### New Features

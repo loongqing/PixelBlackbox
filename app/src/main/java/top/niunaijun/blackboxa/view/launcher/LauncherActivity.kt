@@ -1,5 +1,6 @@
 package top.niunaijun.blackboxa.view.launcher
 
+import android.app.ActivityManager
 import android.content.Intent
 import android.graphics.Color
 import android.os.Build
@@ -77,6 +78,9 @@ class LauncherActivity : AppCompatActivity() {
     private lateinit var clockDate: TextView
     private lateinit var searchPill: LinearLayout
     private lateinit var wallpaperView: LauncherWallpaperView
+    private lateinit var loadingOverlay: LinearLayout
+    private lateinit var loadingIcon: ImageView
+    private lateinit var loadingLabel: TextView
 
     private lateinit var prefs: LauncherPrefs
     private lateinit var drawerAdapter: DrawerAdapter
@@ -140,10 +144,13 @@ class LauncherActivity : AppCompatActivity() {
         setUpHome()
         applyWindowInsets()
         updateClock()
+        updateTaskDescription()
     }
 
     override fun onResume() {
         super.onResume()
+        hideLoadingOverlay()
+        SandboxSessionNotifier.cancel(this)
         updateClock()
         val now = SystemClock.elapsedRealtime()
         if (now - lastLoadedAt > RELOAD_THROTTLE_MS) {
@@ -221,6 +228,9 @@ class LauncherActivity : AppCompatActivity() {
         clockDate = findViewById(R.id.clockDate)
         searchPill = findViewById(R.id.searchPill)
         wallpaperView = findViewById(R.id.launcherWallpaper)
+        loadingOverlay = findViewById(R.id.loadingOverlay)
+        loadingIcon = findViewById(R.id.loadingIcon)
+        loadingLabel = findViewById(R.id.loadingLabel)
     }
 
     private fun setUpDrawer() {
@@ -537,6 +547,8 @@ class LauncherActivity : AppCompatActivity() {
             openSettings()
             return
         }
+        // Immediate feedback while the sandbox spins up the app.
+        showLoadingOverlay(app)
         lifecycleScope.launch {
             val launched = withContext(Dispatchers.IO) {
                 try {
@@ -546,7 +558,10 @@ class LauncherActivity : AppCompatActivity() {
                     false
                 }
             }
-            if (!launched) {
+            if (launched) {
+                SandboxSessionNotifier.show(this@LauncherActivity, app.label)
+            } else {
+                hideLoadingOverlay()
                 toast(getString(R.string.launcher_start_failed, app.label))
             }
         }
@@ -722,6 +737,32 @@ class LauncherActivity : AppCompatActivity() {
             info?.activityInfo?.packageName == packageName
         } catch (t: Throwable) {
             false
+        }
+    }
+
+    private fun showLoadingOverlay(app: LauncherApp) {
+        try {
+            loadingLabel.text = getString(R.string.launcher_loading, app.label)
+            loadingIcon.setImageBitmap(AppIconLoader.loadSync(this, app, dp(64)))
+            loadingOverlay.visibility = View.VISIBLE
+        } catch (t: Throwable) {
+            Log.w(TAG, "Unable to show the loading overlay: ${t.message}")
+        }
+    }
+
+    private fun hideLoadingOverlay() {
+        if (::loadingOverlay.isInitialized) {
+            loadingOverlay.visibility = View.GONE
+        }
+    }
+
+    private fun updateTaskDescription() {
+        try {
+            setTaskDescription(
+                    ActivityManager.TaskDescription(getString(R.string.launcher_task_label))
+            )
+        } catch (t: Throwable) {
+            Log.w(TAG, "Unable to set the task description: ${t.message}")
         }
     }
 

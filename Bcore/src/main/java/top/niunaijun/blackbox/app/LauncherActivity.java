@@ -46,7 +46,10 @@ public class LauncherActivity extends Activity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         try {
             super.onCreate(savedInstanceState);
-            
+
+            // Show the loading page immediately; the package queries below can take a moment.
+            setContentView(R.layout.activity_launcher);
+
             Intent intent = getIntent();
             if (intent == null) {
                 Slog.w(TAG, "Intent is null, finishing activity");
@@ -89,7 +92,6 @@ public class LauncherActivity extends Activity {
             } catch (Exception e) {
                 Slog.w(TAG, "Failed to load app icon or name for " + packageName + ": " + e.getMessage());
             }
-            setContentView(R.layout.activity_launcher);
             ImageView iconView = findViewById(R.id.iv_icon);
             TextView nameView = findViewById(R.id.tv_app_name);
             if (nameView != null) {

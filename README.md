@@ -42,7 +42,15 @@ settings screen is a regular app icon on the home screen.
     (`MainActivity` - import APKs, spaces, fake location) is reached from
     `Settings -> App manager`, from the long-press menu of the settings icon, or from the home
     screen long-press menu. `WelcomeActivity` still prepares the app list before `MainActivity`,
-    so the install picker keeps working.
+    so the install picker keeps working. Sandbox apps are listed as rows (icon, app name, package
+    name) and can still be reordered by dragging.
+*   **Starting feedback**: tapping an app immediately shows a "Starting <app>" overlay with the
+    app icon and a spinner; the BlackBox launch screen now draws its icon, name and progress
+    indicator at once instead of a blank white window.
+*   **Returning to the launcher**: sandbox apps run in their own tasks and appear in the system
+    recents (labelled `[B0]AppName`), and the launcher itself is no longer excluded from recents.
+    While a sandbox app runs, a low priority "Back to launcher" notification is available as a
+    one-tap way home, no matter how deep the app's back stack is.
 *   **Home screen editing**: until you edit it, the home screen auto-fills with up to seven sandbox
     apps, so newly installed apps show up immediately. Long-press an icon to open, add/remove it
     from Home, or uninstall it (with confirmation). Long-press empty space for the app drawer,
@@ -78,6 +86,8 @@ public Android APIs.
 
 *   The launcher shows the apps installed in the sandbox; apps installed on the device itself are
     not listed.
+*   Sandbox apps are separate tasks in the host recents. If the launcher is selected as the
+    default home app, pressing Home also returns to it directly.
 *   The packaged APK is still built by the existing GitHub Actions workflow on push.
 
 ## Requirements

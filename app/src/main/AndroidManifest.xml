@@ -36,7 +36,6 @@
         <activity
             android:name=".view.launcher.LauncherActivity"
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode|smallestScreenSize|screenLayout"
-            android:excludeFromRecents="true"
             android:exported="true"
             android:launchMode="singleTask"
             android:stateNotNeeded="true"

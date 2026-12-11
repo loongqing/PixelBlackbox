@@ -71,7 +71,8 @@ public final class PrivacyWiper {
                 }
                 if (pid == Process.myPid()) continue;
                 String cmdline = readCmdline(process);
-                if (cmdline != null && cmdline.startsWith(host + ":p")) {
+                if (cmdline != null && (cmdline.startsWith(host + ":p")
+                        || cmdline.equals(host + ":black"))) {
                     Process.killProcess(pid);
                 }
             }

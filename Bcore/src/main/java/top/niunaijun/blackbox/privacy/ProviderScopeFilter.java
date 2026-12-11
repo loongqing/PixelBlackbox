@@ -74,6 +74,7 @@ public final class ProviderScopeFilter {
         List<String> extra = new ArrayList<>();
         if (prepared.mediaScope) {
             extra.add("_data");
+            extra.add("_id");
         } else if (prepared.contactScope) {
             String column = contactFilterColumn(path);
             prepared.filterColumn = column;
@@ -153,6 +154,7 @@ public final class ProviderScopeFilter {
         int[] sourceToTarget = mapping(prepared, cursor);
         int relativeIndex = indexOf(cursor, "relative_path");
         int nameIndex = indexOf(cursor, "display_name");
+        int idIndex = indexOf(cursor, "_id");
         cursor.moveToPosition(-1);
         while (cursor.moveToNext()) {
             String data = cursor.getString(dataIndex);
@@ -164,6 +166,9 @@ public final class ProviderScopeFilter {
                 }
             }
             if (isMapped(data, scope)) {
+                if (idIndex >= 0) {
+                    StorageScopeState.allow(cursor.getLong(idIndex));
+                }
                 addRow(result, cursor, sourceToTarget);
             }
         }
@@ -203,6 +208,12 @@ public final class ProviderScopeFilter {
             columns = source == null ? new String[]{"_id"} : source.getColumnNames();
         }
         if (columns == null || columns.length == 0) columns = new String[]{"_id"};
+        if (source != null) {
+            try {
+                source.close();
+            } catch (Throwable ignored) {
+            }
+        }
         return new MatrixCursor(columns);
     }
 
@@ -212,7 +223,10 @@ public final class ProviderScopeFilter {
         }
         List<String> columns = new ArrayList<>(Arrays.asList(cursor.getColumnNames()));
         if (prepared.rewrittenProjection != null) {
-            if (prepared.mediaScope) columns.remove("_data");
+            if (prepared.mediaScope) {
+                columns.remove("_data");
+                columns.remove("_id");
+            }
             if (prepared.contactScope && prepared.filterColumn != null) {
                 columns.remove(prepared.filterColumn);
             }
@@ -298,11 +312,10 @@ public final class ProviderScopeFilter {
     private static int findProjectionIndex(Object[] args, int uriIndex) {
         // IContentProvider.query(attributionSource, uri, projection, bundle, signal)
         // or the legacy query(callingPkg, uri, projection, selection, args, sortOrder, signal).
+        // Never guess: the next argument is the projection in every supported signature, and the
+        // only other String[] is the selection arguments, which must not be rewritten.
         if (uriIndex + 1 < args.length && args[uriIndex + 1] instanceof String[]) {
             return uriIndex + 1;
-        }
-        for (int i = 0; i < args.length; i++) {
-            if (args[i] instanceof String[]) return i;
         }
         return -1;
     }

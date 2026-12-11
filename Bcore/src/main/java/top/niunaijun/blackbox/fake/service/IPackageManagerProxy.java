@@ -295,6 +295,50 @@ public class IPackageManagerProxy extends BinderInvocationStub {
         }
     }
 
+    @ProxyMethod("queryIntentActivities")
+    public static class QueryIntentActivities extends MethodHook {
+        @Override
+        protected Object hook(Object who, Method method, Object[] args) throws Throwable {
+            Object raw = method.invoke(who, args);
+            try {
+                if (!top.niunaijun.blackbox.privacy.PrivacyRuntime.isActive()
+                        || !top.niunaijun.blackbox.privacy.PrivacyRuntime.policy().appListHidden) {
+                    return raw;
+                }
+                List<ResolveInfo> list = resolveList(raw);
+                if (list == null) return raw;
+                List<ResolveInfo> filtered = new ArrayList<>(list.size());
+                for (ResolveInfo info : list) {
+                    if (info == null) continue;
+                    String pkg = null;
+                    if (info.activityInfo != null) pkg = info.activityInfo.packageName;
+                    if (pkg == null) pkg = info.resolvePackageName;
+                    if (!top.niunaijun.blackbox.privacy.PrivacyRuntime
+                            .shouldHidePackage(pkg)) {
+                        filtered.add(info);
+                    }
+                }
+                return ParceledListSliceCompat.isParceledListSlice(raw)
+                        ? ParceledListSliceCompat.create(filtered) : filtered;
+            } catch (Throwable t) {
+                return raw;
+            }
+        }
+
+        @SuppressWarnings("unchecked")
+        private static List<ResolveInfo> resolveList(Object raw) {
+            if (raw instanceof List) return (List<ResolveInfo>) raw;
+            if (raw == null) return null;
+            try {
+                Method getList = raw.getClass().getMethod("getList");
+                Object value = getList.invoke(raw);
+                if (value instanceof List) return (List<ResolveInfo>) value;
+            } catch (Throwable ignored) {
+            }
+            return null;
+        }
+    }
+
     @ProxyMethod("queryContentProviders")
     public static class QueryContentProviders extends MethodHook {
         @Override

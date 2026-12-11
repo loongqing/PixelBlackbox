@@ -11,6 +11,7 @@ import top.niunaijun.blackbox.fake.hook.ClassInvocationStub;
 import top.niunaijun.blackbox.utils.compat.ContextCompat;
 import top.niunaijun.blackbox.utils.Slog;
 import android.database.Cursor;
+import android.net.Uri;
 import android.os.Bundle;
 import top.niunaijun.blackbox.utils.AttributionSourceUtils;
 import top.niunaijun.blackbox.privacy.PrivacyConfig;
@@ -53,6 +54,26 @@ public class ContentProviderStub extends ClassInvocationStub implements BContent
         
         
         String methodName = method.getName();
+
+        if ("openFile".equals(methodName) || "openAssetFile".equals(methodName)
+                || "openTypedAssetFile".equals(methodName)) {
+            Uri uri = findUri(args);
+            if (uri != null && "com.android.contacts".equals(uri.getAuthority())
+                    && PrivacyRuntime.policy().contactScope) {
+                long contactId = numericSegment(uri);
+                if (contactId > 0 && !PrivacyRuntime.policy().contactIds
+                        .contains(contactId)) {
+                    throw new java.io.FileNotFoundException(
+                            "Blocked by contact scope: " + uri);
+                }
+                if (contactId <= 0 && uri.getPath() != null
+                        && uri.getPath().contains("photo")) {
+                    throw new java.io.FileNotFoundException(
+                            "Blocked by contact scope: " + uri);
+                }
+            }
+            return method.invoke(mBase, args);
+        }
 
         if ("query".equals(methodName)) {
             PrivacyConfig privacy = PrivacyRuntime.policyOrNull();
@@ -168,6 +189,27 @@ public class ContentProviderStub extends ClassInvocationStub implements BContent
             default:
                 return null; 
         }
+    }
+
+    private static Uri findUri(Object[] args) {
+        if (args == null) return null;
+        for (Object arg : args) {
+            if (arg instanceof Uri) return (Uri) arg;
+        }
+        return null;
+    }
+
+    private static long numericSegment(Uri uri) {
+        try {
+            for (String segment : uri.getPathSegments()) {
+                try {
+                    return Long.parseLong(segment);
+                } catch (Throwable ignored) {
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return -1;
     }
 
     private boolean isSystemProviderAuthority(String authority) {

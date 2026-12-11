@@ -1,6 +1,7 @@
 package top.niunaijun.blackbox.fake.service.context.providers;
 
 import android.database.Cursor;
+import android.net.Uri;
 import android.os.IInterface;
 
 import java.lang.reflect.Method;
@@ -88,6 +89,22 @@ public class SystemProviderStub extends ClassInvocationStub implements BContentP
         
         
         
+        if ("openFile".equals(methodName) || "openAssetFile".equals(methodName)
+                || "openTypedAssetFile".equals(methodName)) {
+            Uri uri = findUri(args);
+            if (uri != null && PrivacyRuntime.policy().storageScope
+                    && "media".equals(uri.getAuthority())) {
+                long id = mediaId(uri);
+                if (id <= 0 || !top.niunaijun.blackbox.privacy.StorageScopeState.isAllowed(id)) {
+                    throw new java.io.FileNotFoundException(
+                            "Blocked by storage scope: " + uri);
+                }
+            }
+            return method.invoke(mBase, args);
+        }
+        
+        
+        
         if ("call".equals(methodName)) {
             
             if (args != null) {
@@ -122,6 +139,24 @@ public class SystemProviderStub extends ClassInvocationStub implements BContentP
             }
         }
         return method.invoke(mBase, args);
+    }
+
+    private static Uri findUri(Object[] args) {
+        if (args == null) return null;
+        for (Object arg : args) {
+            if (arg instanceof Uri) return (Uri) arg;
+        }
+        return null;
+    }
+
+    private static long mediaId(Uri uri) {
+        try {
+            String segment = uri.getLastPathSegment();
+            if (segment == null) return -1;
+            return Long.parseLong(segment);
+        } catch (Throwable t) {
+            return -1;
+        }
     }
 
     private static boolean isSettingsAuthority(android.net.Uri uri) {

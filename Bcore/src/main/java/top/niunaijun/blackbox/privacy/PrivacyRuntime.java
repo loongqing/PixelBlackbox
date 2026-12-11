@@ -185,6 +185,13 @@ public final class PrivacyRuntime {
         setBuildField("SERIAL", config.serial);
         setBuildField("BOARD", config.buildHardware);
 
+        try {
+            Class<?> bluetoothAdapter = Class.forName("android.bluetooth.BluetoothAdapter");
+            setStaticStringField(bluetoothAdapter, "sAddress", config.btMac);
+            setStaticStringField(bluetoothAdapter, "sName", config.buildModel);
+        } catch (Throwable ignored) {
+        }
+
         String[] keys = new String[]{
                 "ro.product.model", "ro.product.brand", "ro.product.manufacturer",
                 "ro.product.device", "ro.product.name", "ro.build.fingerprint",
@@ -216,6 +223,22 @@ public final class PrivacyRuntime {
             field.set(null, value);
         } catch (Throwable t) {
             Log.d(TAG, "Unable to spoof Build." + name + ": " + t.getMessage());
+        }
+    }
+
+    private static void setStaticStringField(Class<?> clazz, String name, String value) {
+        if (TextUtils.isEmpty(value)) return;
+        try {
+            Field field = clazz.getDeclaredField(name);
+            field.setAccessible(true);
+            try {
+                Field modifiers = Field.class.getDeclaredField("modifiers");
+                modifiers.setAccessible(true);
+                modifiers.setInt(field, field.getModifiers() & ~Modifier.FINAL);
+            } catch (Throwable ignored) {
+            }
+            field.set(null, value);
+        } catch (Throwable ignored) {
         }
     }
 

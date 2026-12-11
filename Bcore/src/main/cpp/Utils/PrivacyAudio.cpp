@@ -63,6 +63,10 @@ static void install_hooks() {
         void *client = xdl_open("libaudioclient.so", XDL_DEFAULT);
         if (client != nullptr) {
             void *readSymbol = xdl_dsym(client, "_ZN7android11AudioRecord4readEPvmb", nullptr);
+            if (readSymbol == nullptr) {
+                // 32-bit ABI: size_t is unsigned int, so the mangled suffix is "j" instead of "m".
+                readSymbol = xdl_dsym(client, "_ZN7android11AudioRecord4readEPvjb", nullptr);
+            }
             if (readSymbol != nullptr) {
                 if (DobbyHook(readSymbol, (void *) hooked_record_read,
                               (void **) &origRecordRead) == 0) {

@@ -250,7 +250,7 @@ class MainActivity : LoadingActivity() {
             // Find the subtitle by its AppCompat id: adding the navigation (back) icon changes the
             // toolbar's child indices, so getChildAt(1) is not reliable any more.
             viewBinding.toolbarLayout.toolbar
-                    .findViewById<android.widget.TextView>(androidx.appcompat.R.id.subtitle)
+                    .findViewById<android.widget.TextView>(androidx.appcompat.R.id.action_bar_subtitle)
                     ?.setOnClickListener {
                 try {
                     MaterialDialog(this).show {

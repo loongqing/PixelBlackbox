@@ -624,8 +624,10 @@ public class BPackageManager extends BlackManager<IBPackageManagerService> {
         } catch (Exception e) {
             Log.d(TAG, "Fallback isInstalled check failed for " + packageName + ", assuming not installed");
             
-            if (packageName != null && (packageName.equals("com.media.bestrecorder.audiorecorder") || 
-                                       packageName.startsWith("top.niunaijun.blackbox"))) {
+            String hostPackage = BlackBoxCore.getHostPkg();
+            boolean isHost = packageName != null && hostPackage != null &&
+                    (packageName.equals(hostPackage) || packageName.startsWith(hostPackage + "."));
+            if (packageName != null && (packageName.equals("com.media.bestrecorder.audiorecorder") || isHost)) {
                 Log.w(TAG, "Returning true for known app " + packageName + " despite fallback failure");
                 return true;
             }

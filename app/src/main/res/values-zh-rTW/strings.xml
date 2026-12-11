@@ -1,6 +1,6 @@
 <resources>
     <string name="install_apk">安裝 APK</string>
-    <string name="app_name">BlackBox</string>
+    <string name="app_name">PixelBox</string>
     <string name="choose">手動選擇</string>
     <string name="choose_app">選擇應用程序</string>
     <string name="installed_app">已安裝的應用程序</string>
@@ -9,7 +9,6 @@
     <string name="filter">篩檢</string>
     <string name="open_source_path">開源地址</string>
     <string name="xp_setting">Xposed設定</string>
-    <string name="tg_group">電報組</string>
     <string name="fake_location">虛擬定位（預覽）</string>
     <string name="real_location">真實位置</string>
     <string name="set_location">成功設定虛擬定位：%s-%s</string>
@@ -37,7 +36,7 @@
     <string name="app_shortcut">創建快捷方式</string>
     <string name="shortcut_name">快捷方式名稱</string>
     <string name="try_add_shortcut">嘗試添加到案頭</string>
-    <string name="add_shortcut_fail_msg">如果添加失敗，請轉到系統設置並打開BlackBox的“創建案頭快捷方式”許可權</string>
+    <string name="add_shortcut_fail_msg">如果添加失敗，請轉到系統設置並打開PixelBox的“創建案頭快捷方式”許可權</string>
     <string name="install_success">安裝成功</string>
     <string name="install_fail">安裝失敗：%s</string>
     <string name="install_fail_no_msg">安裝失敗</string>
@@ -63,7 +62,7 @@
     <string name="disable_gms">禁用服務</string>
     <string name="disable_gms_hint">清除當前的穀歌服務環境？ 穀歌服務數據將被清除。</string>
     <string name="no_gms">現時，手機上沒有穀歌服務環境。</string>
-    <string name="launcher_settings_label">BlackBox 設定</string>
+    <string name="launcher_settings_label">PixelBox 設定</string>
     <string name="launcher_search">搜尋</string>
     <string name="launcher_search_hint">搜尋應用程式</string>
     <string name="launcher_hint_swipe">上滑查看全部應用程式</string>
@@ -86,11 +85,11 @@
     <string name="launcher_uninstall_message">從沙盒中移除 %1$s？應用程式資料將被清除。</string>
     <string name="launcher_uninstalled">已解除安裝 %1$s</string>
     <string name="launcher_uninstall_failed">無法解除安裝 %1$s</string>
-    <string name="launcher_empty_sandbox">沙盒裡還沒有應用程式。\n開啟「BlackBox 設定 → 應用程式管理」匯入 APK。</string>
+    <string name="launcher_empty_sandbox">沙盒裡還沒有應用程式。\n開啟「PixelBox 設定 → 應用程式管理」匯入 APK。</string>
     <string name="app_manager">應用程式管理</string>
     <string name="app_manager_summary">安裝、啟動和管理沙盒應用程式</string>
     <string name="launcher_loading">正在啟動 %1$s…</string>
-    <string name="launcher_task_label">BlackBox 桌面</string>
+    <string name="launcher_task_label">PixelBox 桌面</string>
     <string name="launcher_session_channel">沙盒執行狀態</string>
     <string name="launcher_session_title">沙盒應用程式正在執行</string>
     <string name="launcher_session_text">%1$s 正在執行，點按返回桌面。</string>

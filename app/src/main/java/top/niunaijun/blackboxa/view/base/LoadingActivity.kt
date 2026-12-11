@@ -18,10 +18,15 @@ abstract class LoadingActivity : BaseActivity() {
         }
 
         if (!loadingView.isAdded) {
+            val fallback = ContextCompat.getColor(this, R.color.primary)
             val background = try {
-                MaterialColors.getColor(this, com.google.android.material.R.attr.colorPrimary)
+                MaterialColors.getColor(
+                        this,
+                        com.google.android.material.R.attr.colorPrimary,
+                        fallback
+                )
             } catch (t: Throwable) {
-                ContextCompat.getColor(this, R.color.primary)
+                fallback
             }
             loadingView.setBackgroundColor(background)
             loadingView.show(supportFragmentManager, "")

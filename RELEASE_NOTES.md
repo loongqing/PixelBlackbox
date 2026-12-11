@@ -1,5 +1,17 @@
 # Release Notes - NewBlackbox
 
+## Version: PixelBox Branding (2026-12-11)
+
+### Changes
+
+- App display name is now **PixelBox** (`app_name`, launcher task label and settings label), and
+  the installed application ID is `io.lq.pixelbox`.
+- The app manager's internal host-package fallback now reads the runtime host package instead of
+  the old `top.niunaijun.blackbox` prefix.
+- Settings: removed the "Send Logs" and "Telegram Group" entries. "Open Source" now shows and opens
+  the current project URL, `https://github.com/loongqing/PixelBlackbox`.
+
+
 ## Version: Material 3 + PixelBox (2026-12-11)
 
 ### Improvements

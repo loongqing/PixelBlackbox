@@ -6,6 +6,9 @@
 
 BlackBox is a virtual engine that allows you to clone and run virtual applications on Android devices without installing APKs. This project works on Android 5.0 to 14.0+ and supports multiple architectures (ARM64, ARMv7, x86).
 
+The shipped app is branded **PixelBox** (application ID `io.lq.pixelbox`); the engine and its Java
+packages keep the BlackBox name.
+
 ## Overview
 
 This enhanced edition includes bug fixes, stability improvements, and Android 14+ compatibility tailored for modern devices.
@@ -25,7 +28,7 @@ This enhanced edition includes bug fixes, stability improvements, and Android 14
 
 ## Launcher Home
 
-Opening the app now shows a Pixel-inspired launcher for the BlackBox sandbox, and the BlackBox
+Opening the app now shows a Pixel-inspired launcher for the BlackBox sandbox, and the PixelBox
 settings screen is a regular app icon on the home screen.
 
 ### What you get
@@ -39,7 +42,7 @@ settings screen is a regular app icon on the home screen.
     package.
 *   **Starting apps**: icons call `BlackBoxCore.launchApk(package, userId)`, so the sandbox
     environment, spaces and cloning behavior are unchanged.
-*   **BlackBox settings icon**: pinned as the first icon on the home screen. It opens
+*   **PixelBox settings icon**: pinned as the first icon on the home screen. It opens
     `SettingActivity` directly (GMS, root hiding, daemon, VPN, flag secure, logs).
 *   **App manager**: because the settings icon goes straight to settings, the management UI
     (`MainActivity` - import APKs, spaces, fake location) is reached from

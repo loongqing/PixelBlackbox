@@ -42,18 +42,9 @@
                 app:summary="@string/disable_flag_secure_summary" />
 
         <Preference
-                android:key="send_logs"
-                android:title="Send Logs"
-                android:summary="Upload debug logs to developer" />
-
-
-        <Preference
                 android:key="open_source"
+                android:summary="https://github.com/loongqing/PixelBlackbox"
                 android:title="@string/open_source_path" />
-
-        <Preference
-                android:key="telegram_group"
-                android:title="@string/tg_group" />
     </PreferenceCategory>
 
 </PreferenceScreen>

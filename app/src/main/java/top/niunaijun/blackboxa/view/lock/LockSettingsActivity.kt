@@ -10,8 +10,14 @@ class LockSettingsActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_setting)
-        val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
-        initToolbar(toolbar, R.string.app_lock, true)
+        val toolbar = findViewById<MaterialToolbar>(R.id.toolbar_layout)
+                ?: findViewById<MaterialToolbar>(R.id.toolbar)
+        if (toolbar != null) {
+            initToolbar(toolbar, R.string.app_lock, true)
+        } else {
+            finish()
+            return
+        }
         supportFragmentManager.beginTransaction()
                 .replace(R.id.fragment, LockSettingsFragment())
                 .commit()

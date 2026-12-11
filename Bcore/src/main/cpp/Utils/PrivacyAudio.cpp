@@ -3,6 +3,8 @@
 #include <vector>
 #include <atomic>
 #include <mutex>
+#include <cstddef>
+#include <sys/types.h>
 
 #include <android/log.h>
 #include "Dobby/dobby.h"
@@ -14,23 +16,33 @@
 /*
  * Microphone mute for virtual apps.
  *
- * The Java AudioRecord API copies captured PCM either into a byte[] or into a direct ByteBuffer
- * through two JNI entry points in libmedia_jni.so. Both are wrapped here: the read still succeeds
- * and reports the requested number of frames, but the destination is zero filled, so the app sees
- * a silent audio stream instead of the microphone. If an OEM ROM does not export the symbols the
- * hook is skipped and the app keeps normal audio (the privacy profile still reports the mode).
+ * Primary hook: android::AudioRecord::read(void*, size_t, bool) in libaudioclient.so. This is the
+ * single native entry point used by AudioRecord.read(byte[]/short[]/float[]/ByteBuffer), so all
+ * Java read paths return silence. The mangled symbol includes the full signature, so if a ROM
+ * changes the ABI the symbol is simply not found and the hook is skipped instead of crashing.
+ *
+ * Fallback: the JNI entry point for direct ByteBuffer reads in libmedia_jni.so.
  */
 
 static std::atomic<bool> g_muted{false};
 static std::once_flag g_hookOnce;
 
+typedef ssize_t (*RecordReadFn)(void *, void *, size_t, bool);
 typedef jint (*ReadDirectFn)(JNIEnv *, jobject, jobject, jint, jboolean);
-typedef jint (*ReadByteArrayFn)(JNIEnv *, jobject, jbyteArray, jint, jint, jboolean);
 
+static RecordReadFn origRecordRead = nullptr;
 static ReadDirectFn origReadDirect = nullptr;
-static ReadByteArrayFn origReadByteArray = nullptr;
 
 static void install_hooks();
+
+static ssize_t hooked_record_read(void *thiz, void *buffer, size_t size, bool blocking) {
+    install_hooks();
+    ssize_t read = origRecordRead ? origRecordRead(thiz, buffer, size, blocking) : -1;
+    if (read > 0 && g_muted.load(std::memory_order_relaxed) && buffer != nullptr) {
+        memset(buffer, 0, (size_t) read);
+    }
+    return read;
+}
 
 static jint hooked_read_direct(JNIEnv *env, jobject thiz, jobject buffer, jint size,
                                jboolean blocking) {
@@ -45,35 +57,35 @@ static jint hooked_read_direct(JNIEnv *env, jobject thiz, jobject buffer, jint s
     return read;
 }
 
-static jint hooked_read_byte_array(JNIEnv *env, jobject thiz, jbyteArray data, jint offset,
-                                   jint size, jboolean blocking) {
-    install_hooks();
-    jint read = origReadByteArray ? origReadByteArray(env, thiz, data, offset, size, blocking) : -1;
-    if (read > 0 && g_muted.load(std::memory_order_relaxed) && data != nullptr) {
-        std::vector<jbyte> zeros((size_t) read, 0);
-        env->SetByteArrayRegion(data, offset, read, zeros.data());
-    }
-    return read;
-}
-
 static void install_hooks() {
     std::call_once(g_hookOnce, []() {
-        void *handle = xdl_open("libmedia_jni.so", XDL_DEFAULT);
-        if (handle == nullptr) {
-            LOGD("libmedia_jni.so not found, microphone mute unavailable");
-            return;
+        bool installed = false;
+        void *client = xdl_open("libaudioclient.so", XDL_DEFAULT);
+        if (client != nullptr) {
+            void *readSymbol = xdl_dsym(client, "_ZN7android11AudioRecord4readEPvmb", nullptr);
+            if (readSymbol != nullptr) {
+                if (DobbyHook(readSymbol, (void *) hooked_record_read,
+                              (void **) &origRecordRead) == 0) {
+                    installed = true;
+                }
+            }
+            xdl_close(client);
         }
-        void *direct = xdl_dsym(handle, "android_media_AudioRecord_readInDirectBuffer", nullptr);
-        void *array = xdl_dsym(handle, "android_media_AudioRecord_readInByteArray", nullptr);
-        if (direct != nullptr) {
-            DobbyHook(direct, (void *) hooked_read_direct, (void **) &origReadDirect);
+        if (!installed) {
+            void *media = xdl_open("libmedia_jni.so", XDL_DEFAULT);
+            if (media != nullptr) {
+                void *direct = xdl_dsym(media,
+                                        "android_media_AudioRecord_readInDirectBuffer", nullptr);
+                if (direct != nullptr) {
+                    if (DobbyHook(direct, (void *) hooked_read_direct,
+                                  (void **) &origReadDirect) == 0) {
+                        installed = true;
+                    }
+                }
+                xdl_close(media);
+            }
         }
-        if (array != nullptr) {
-            DobbyHook(array, (void *) hooked_read_byte_array, (void **) &origReadByteArray);
-        }
-        xdl_close(handle);
-        LOGD("Microphone hooks installed: direct=%d array=%d", direct != nullptr,
-             array != nullptr);
+        LOGD("Microphone hooks installed=%d", (int) installed);
     });
 }
 

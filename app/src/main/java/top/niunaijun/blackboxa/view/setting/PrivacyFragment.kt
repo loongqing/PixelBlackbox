@@ -728,7 +728,7 @@ class PrivacyFragment : PreferenceFragmentCompat() {
                                 ?: info.packageName
                     } catch (t: Throwable) {
                         info.packageName
-                    }
+                    })
                     if (packages.size >= 300) break
                 }
             } catch (t: Throwable) {

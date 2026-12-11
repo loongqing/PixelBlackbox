@@ -151,9 +151,18 @@ public final class ProviderScopeFilter {
                 PrivacyRuntime.userId());
         MatrixCursor result = new MatrixCursor(outputColumns(prepared, cursor));
         int[] sourceToTarget = mapping(prepared, cursor);
+        int relativeIndex = indexOf(cursor, "relative_path");
+        int nameIndex = indexOf(cursor, "display_name");
         cursor.moveToPosition(-1);
         while (cursor.moveToNext()) {
             String data = cursor.getString(dataIndex);
+            if (TextUtils.isEmpty(data) && relativeIndex >= 0 && nameIndex >= 0) {
+                String relative = cursor.getString(relativeIndex);
+                String name = cursor.getString(nameIndex);
+                if (!TextUtils.isEmpty(relative) && !TextUtils.isEmpty(name)) {
+                    data = "/storage/emulated/0/" + relative + "/" + name;
+                }
+            }
             if (isMapped(data, scope)) {
                 addRow(result, cursor, sourceToTarget);
             }
@@ -198,9 +207,11 @@ public final class ProviderScopeFilter {
             return prepared.originalProjection;
         }
         List<String> columns = new ArrayList<>(Arrays.asList(cursor.getColumnNames()));
-        if (prepared.mediaScope) columns.remove("_data");
-        if (prepared.contactScope && prepared.filterColumn != null) {
-            columns.remove(prepared.filterColumn);
+        if (prepared.rewrittenProjection != null) {
+            if (prepared.mediaScope) columns.remove("_data");
+            if (prepared.contactScope && prepared.filterColumn != null) {
+                columns.remove(prepared.filterColumn);
+            }
         }
         return columns.toArray(new String[0]);
     }

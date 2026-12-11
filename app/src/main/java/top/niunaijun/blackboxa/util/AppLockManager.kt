@@ -74,6 +74,8 @@ object AppLockManager {
         prefs(context).edit().putBoolean(KEY_ENABLED, enabled).apply()
         if (!enabled) {
             unlocked = true
+            // A disguise without a lock would only hide the icon, so restore the real one.
+            setDisguise(context, DISGUISE_NONE)
         }
     }
 

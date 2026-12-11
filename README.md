@@ -44,11 +44,14 @@ settings screen is a regular app icon on the home screen.
     screen long-press menu. `WelcomeActivity` still prepares the app list before `MainActivity`,
     so the install picker keeps working. Sandbox apps are listed as rows (icon, app name, package
     name) and can still be reordered by dragging. The toolbar overflow menu was removed; fake
-    location, the source link and the Telegram group now live in the settings screen.
+    location, the source link and the Telegram group now live in the settings screen. The app
+    manager toolbar has a back arrow (and system back works as usual) to return to the launcher.
 *   **Starting feedback**: tapping an app opens a dedicated loading page (icon, "Starting <app>",
     spinner and a cancel button) that stays in front until the sandbox app takes over, so no empty
     home screen is visible. The BlackBox launch screen also draws its icon, name and progress
-    indicator immediately instead of a blank white window.
+    indicator immediately instead of a blank white window. Its layout is named
+    `activity_launch_splash.xml`: a same-named layout in the host app would replace it during
+    resource merging and the launch screen would show a blank launcher instead.
 *   **Returning to the launcher**: sandbox apps run in their own tasks and appear in the system
     recents (labelled `[B0]AppName`), and the launcher itself is no longer excluded from recents.
     While a sandbox app runs, a low priority "Back to launcher" notification is available as a
@@ -60,8 +63,12 @@ settings screen is a regular app icon on the home screen.
 *   **Home app (optional)**: the launcher declares the `HOME` category, so it can be picked as the
     device home app. It is not forced; the system chooser decides.
 *   Sandbox icons come from the BlackBox package manager, are masked to rounded squares, load off
-    the main thread and are cached with a byte cap. The system wallpaper is rendered behind the UI
-    with a gradient fallback and readability scrim.
+    the main thread and are cached with a byte cap.
+*   **Wallpaper isolation**: on first launch the system wallpaper is copied once into app-private
+    storage (`files/launcher/wallpaper.jpg`) and the launcher draws that copy with a gradient
+    fallback and readability scrim. Later system wallpaper changes do not affect the launcher;
+    the launcher wallpaper picker imports an image into the same private file and never writes to
+    the system wallpaper.
 *   The home layout is stored in `blackbox_launcher_v2` preferences once you edit it.
 
 ### Files
@@ -70,8 +77,9 @@ settings screen is a regular app icon on the home screen.
     drawer, gestures, insets, sandbox launching and menus.
 *   `SandboxAppRepository.kt`, `LauncherApp.kt`, `LauncherPrefs.kt`, `LauncherUserBadge.kt` -
     sandbox app listing across spaces, the app model, layout persistence and the space badges.
-*   `AppIconLoader.kt`, `LaunchLoadingActivity.kt`, `LauncherWallpaperView.kt`, `DrawerAdapter.kt` -
-    icon masking/caching, the launch loading page, wallpaper backdrop and drawer list.
+*   `AppIconLoader.kt`, `LaunchLoadingActivity.kt`, `LauncherWallpaperView.kt`,
+    `LauncherWallpaperStore.kt`, `DrawerAdapter.kt` - icon masking/caching, the launch loading
+    page, the app-private wallpaper (first-launch import and in-app picker) and drawer list.
 *   `app/src/main/res/layout/activity_launcher.xml`, `activity_launch_loading.xml` and the
     `item_*_app.xml` layouts, `bg_launcher_*.xml` / `bg_user_badge.xml` / `ic_launcher_search.xml`
     drawables, launcher colors, strings (en / zh-rCN / zh-rTW) and the launcher themes.

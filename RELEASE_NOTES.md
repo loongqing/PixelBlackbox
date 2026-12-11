@@ -1,5 +1,30 @@
 # Release Notes - NewBlackbox
 
+## Version: Launcher Follow-up (2026-12-11)
+
+### Fixes
+
+#### App Launch No Longer Ends On A Blank Launcher
+`Bcore`'s launch screen used `R.layout.activity_launcher`, the same resource name as the host
+launcher home. Resource merging replaced it with the host layout, so after the loading page the
+launch screen displayed an empty launcher (no icons, no clock). The core splash layout is now
+`activity_launch_splash.xml`, so it keeps showing the app icon, name and progress bar until the
+sandbox app takes over.
+
+#### In-App Wallpaper Is Isolated From The System Wallpaper
+On first launch the current system wallpaper is copied once into app-private storage
+(`files/launcher/wallpaper.jpg`). Afterwards the launcher only draws that copy: changing the
+device wallpaper no longer changes the launcher. The launcher's wallpaper menu now picks an image
+through the system document picker and imports it into the same private file instead of calling
+`ACTION_SET_WALLPAPER`, so it never changes the system wallpaper. The launcher window also starts
+with a solid background instead of a transparent one, so the system wallpaper cannot show through
+during startup.
+
+#### App Manager Back Button
+The app manager (`MainActivity`) toolbar now shows a back arrow that returns to the previous
+screen/the launcher; system back behaviour is unchanged.
+
+
 ## Version: Launcher Polish (2026-12-11)
 
 ### Improvements

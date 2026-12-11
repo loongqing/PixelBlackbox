@@ -48,7 +48,9 @@ public class LauncherActivity extends Activity {
             super.onCreate(savedInstanceState);
 
             // Show the loading page immediately; the package queries below can take a moment.
-            setContentView(R.layout.activity_launcher);
+            // Keep this layout name unique: the host app has its own activity_launcher.xml, and an
+            // app resource with the same name would replace this splash at build time.
+            setContentView(R.layout.activity_launch_splash);
 
             Intent intent = getIntent();
             if (intent == null) {

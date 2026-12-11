@@ -56,7 +56,7 @@ class MainActivity : LoadingActivity() {
             }
 
             setContentView(viewBinding.root)
-            initToolbar(viewBinding.toolbarLayout.toolbar, R.string.app_name)
+            initToolbar(viewBinding.toolbarLayout.toolbar, R.string.app_name, true)
             initViewPager()
             initFab()
             initToolbarSubTitle()
@@ -247,8 +247,11 @@ class MainActivity : LoadingActivity() {
     private fun initToolbarSubTitle() {
         try {
             updateUserRemark(0)
-            
-            viewBinding.toolbarLayout.toolbar.getChildAt(1)?.setOnClickListener {
+            // Find the subtitle by its AppCompat id: adding the navigation (back) icon changes the
+            // toolbar's child indices, so getChildAt(1) is not reliable any more.
+            viewBinding.toolbarLayout.toolbar
+                    .findViewById<android.widget.TextView>(androidx.appcompat.R.id.subtitle)
+                    ?.setOnClickListener {
                 try {
                     MaterialDialog(this).show {
                         title(res = R.string.userRemark)

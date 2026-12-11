@@ -31,7 +31,7 @@
 
 
     <style name="Theme.BlackBox.Launcher" parent="Theme.MaterialComponents.NoActionBar">
-        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowBackground">@color/launcher_background</item>
         <item name="android:windowShowWallpaper">false</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>

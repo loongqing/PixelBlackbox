@@ -99,8 +99,19 @@ class LauncherActivity : AppCompatActivity() {
     }
 
     private val wallpaperPicker =
-            registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-                wallpaperView.postDelayed({ wallpaperView.reloadWallpaper() }, 300L)
+            registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+                if (uri != null) {
+                    lifecycleScope.launch {
+                        val saved = withContext(Dispatchers.IO) {
+                            LauncherWallpaperStore.saveFromUri(this@LauncherActivity, uri)
+                        }
+                        if (saved) {
+                            wallpaperView.reloadWallpaper()
+                        } else {
+                            toast(getString(R.string.launcher_wallpaper_apply_failed))
+                        }
+                    }
+                }
             }
 
     private val homeGestureDetector by lazy {
@@ -605,9 +616,11 @@ class LauncherActivity : AppCompatActivity() {
 
     private fun changeWallpaper() {
         try {
-            wallpaperPicker.launch(Intent(Intent.ACTION_SET_WALLPAPER))
+            // Pick an image and copy it into the launcher's own storage. This deliberately does
+            // not use ACTION_SET_WALLPAPER: the in-app wallpaper must not touch the system one.
+            wallpaperPicker.launch("image/*")
         } catch (t: Throwable) {
-            Log.w(TAG, "No wallpaper picker: ${t.message}")
+            Log.w(TAG, "No image picker: ${t.message}")
             toast(getString(R.string.launcher_wallpaper_failed))
         }
     }

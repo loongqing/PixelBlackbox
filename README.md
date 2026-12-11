@@ -72,6 +72,9 @@ settings screen is a regular app icon on the home screen.
 *   **Motion**: home icons and the dock stagger in on first load, the clock/search pill fade in,
     icons use a press-scale state animator, and activity changes use short Material page
     transitions. The app manager fades/raises its content and applies a subtle page transformer.
+*   **Settings**: category headers and each preference use Material 3 typography and rounded
+    `colorSurfaceContainer` cards; switches are `MaterialSwitch` controls. "App manager", tools,
+    behavior toggles and the project source link are the remaining entries.
 *   The home layout is stored in `blackbox_launcher_v2` preferences once you edit it.
 
 ### Files
@@ -85,9 +88,9 @@ settings screen is a regular app icon on the home screen.
 *   `app/src/main/res/layout/activity_launcher.xml`, `activity_launch_loading.xml` and the
     `item_*_app.xml` layouts, `bg_launcher_*.xml` / `bg_user_badge.xml` / `ic_launcher_search.xml`
     drawables, launcher colors, strings (en / zh-rCN / zh-rTW) and the launcher themes.
-*   Launcher icon: the PixelBox isometric box with a 3x3 pixel lid and a floating pixel, on the
-    teal `#004F58` tile. Adaptive icon (`mipmap-anydpi-v26` / `-v33` with a monochrome silhouette)
-    plus regenerated legacy PNGs for every density and round variants.
+*   Launcher icon: the PixelBox Scatter mark - a half-hexagon dissolving into blue-violet pixels
+    on a light lavender tile. Adaptive icon (`mipmap-anydpi-v26` / `-v33` with a monochrome
+    silhouette) plus regenerated legacy PNGs for every density and round variants.
 *   Material 3 resources: `values/themes.xml`, `values/colors.xml`, `values-night/colors.xml`,
     `res/anim/` and `res/animator/`; dynamic color is enabled in `App.kt`.
 *   `app/src/main/res/xml/setting.xml`, `SettingFragment.kt` - "App manager" entry.

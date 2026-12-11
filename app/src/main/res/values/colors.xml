@@ -48,5 +48,5 @@
     <color name="launcher_text_secondary">#B8FFFFFF</color>
 
     <!-- App icon / splash background. -->
-    <color name="ic_launcher_background">#FF004F58</color>
+    <color name="ic_launcher_background">#FFDCE1FF</color>
 </resources>

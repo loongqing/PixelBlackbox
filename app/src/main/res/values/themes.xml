@@ -45,7 +45,8 @@
         <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">@bool/light_system_bars</item>
         <item name="android:windowAnimationStyle">@style/Animation.BlackBox</item>
         <item name="actionMenuTextColor">?attr/colorOnSurface</item>
-        <item name="preferenceTheme">@style/PreferenceThemeOverlay</item>
+        <item name="colorControlActivated">?attr/colorPrimary</item>
+        <item name="preferenceTheme">@style/PreferenceThemeOverlay.BlackBox</item>
         <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
     </style>
 

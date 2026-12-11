@@ -27,16 +27,17 @@ page and no blank home flash.
   (light and night resources).
 - `DynamicColors.applyToActivitiesIfAvailable()` enables Monet/dynamic color on Android 12+.
 - Launcher surfaces (search pill, drawer, ripples, space badges) use Material 3 color roles.
+- Settings uses rounded Material 3 preference cards, MD3 typography and `MaterialSwitch` toggles.
 - New loading page: Material card icon, circular progress indicator and text button, with an
   entrance animation.
 - Launcher home icons/dock stagger in, chrome fades in, and icons use a press-scale state
   animator. The app manager animates its toolbar/list/FAB and uses a subtle page transformer.
 - Short page transitions for activity changes.
 
-#### New PixelBox Icon
-Replaced the icon with the chosen PixelBox design: an isometric box whose lid is a 3×3 pixel grid,
-with one pixel floating above it, on a teal `#004F58` tile. It includes an adaptive icon, a
-monochrome silhouette for themed icons, a new splash mark and regenerated legacy PNGs.
+#### New Scatter Icon
+Replaced the icon with the Scatter direction: a half-hexagon dissolving into scattered pixels,
+recolored in blue-violet on a light lavender tile. It includes an adaptive icon, a monochrome
+silhouette for themed icons, a new splash mark and regenerated legacy PNGs.
 
 #### Wallpaper
 The app-private wallpaper copy and the in-app wallpaper picker were removed. The launcher again

@@ -44,6 +44,18 @@ public class IAppOpsManagerProxy extends BinderInvocationStub {
     @Override
     public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
         String methodName = method.getName();
+
+        // "Disguised GRANTED" is a per app setting. When it is off, sensitive operations are
+        // forwarded to the real system service so the normal permission state applies.
+        if (!silentGrantEnabled() && (methodName.startsWith("check")
+                || methodName.startsWith("note") || methodName.startsWith("start"))) {
+            try {
+                return method.invoke(getBase(), args);
+            } catch (Throwable t) {
+                Slog.w(TAG, "real appops " + methodName + " failed: " + t.getMessage());
+                return AppOpsManager.MODE_DEFAULT;
+            }
+        }
         
         
         
@@ -79,6 +91,15 @@ public class IAppOpsManagerProxy extends BinderInvocationStub {
     @Override
     public boolean isBadEnv() {
         return false;
+    }
+
+    private static boolean silentGrantEnabled() {
+        try {
+            return !top.niunaijun.blackbox.privacy.PrivacyRuntime.isActive()
+                    || top.niunaijun.blackbox.privacy.PrivacyRuntime.policy().silentGrant;
+        } catch (Throwable t) {
+            return true;
+        }
     }
 
     @ProxyMethod("noteProxyOperation")

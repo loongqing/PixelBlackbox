@@ -80,6 +80,9 @@ public class ILocationManagerProxy extends BinderInvocationStub {
 
         @Override
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
+            if (top.niunaijun.blackbox.privacy.PrivacyRuntime.policy().isEmptyLocation()) {
+                return null;
+            }
             if (BLocationManager.isFakeLocationEnable()) {
                 return BLocationManager.get().getLocation(BActivityThread.getUserId(), BActivityThread.getAppPackageName()).convert2SystemLocation();
             }
@@ -102,6 +105,9 @@ public class ILocationManagerProxy extends BinderInvocationStub {
 
         @Override
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
+            if (top.niunaijun.blackbox.privacy.PrivacyRuntime.policy().isEmptyLocation()) {
+                return null;
+            }
             if (BLocationManager.isFakeLocationEnable()) {
                 return BLocationManager.get().getLocation(BActivityThread.getUserId(), BActivityThread.getAppPackageName()).convert2SystemLocation();
             }
@@ -124,6 +130,9 @@ public class ILocationManagerProxy extends BinderInvocationStub {
 
         @Override
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
+            if (top.niunaijun.blackbox.privacy.PrivacyRuntime.policy().isEmptyLocation()) {
+                return 0;
+            }
             if (BLocationManager.isFakeLocationEnable()) {
                 if (args[1] instanceof IInterface) {
                     IInterface listener = (IInterface) args[1];

@@ -16,6 +16,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import top.niunaijun.blackbox.BlackBoxCore
+import top.niunaijun.blackbox.privacy.PrivacyStore
+import top.niunaijun.blackbox.privacy.PrivacyWiper
 import top.niunaijun.blackboxa.R
 
 /**
@@ -193,6 +195,18 @@ class LaunchLoadingActivity : AppCompatActivity() {
             if (cancelled) return@launch
             val launched = withContext(Dispatchers.IO) {
                 try {
+                    // Ephemeral apps always start from a clean slate, even if the previous process
+                    // was killed by the system before its own wipe timer fired.
+                    val config = PrivacyStore.get(packageName, userId)
+                    if (config.ephemeral) {
+                        try {
+                            BlackBoxCore.get().stopPackage(packageName, userId)
+                        } catch (t: Throwable) {
+                            Log.w(TAG, "ephemeral stop failed: ${t.message}")
+                        }
+                        PrivacyWiper.wipeApp(packageName, userId)
+                        PrivacyStore.resetFingerprint(packageName, userId)
+                    }
                     BlackBoxCore.get().launchApk(packageName, userId)
                 } catch (t: Throwable) {
                     Log.w(TAG, "Unable to start $packageName: ${t.message}")

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_title">PixelBox is locked</string>
+    <string name="lock_subtitle">Enter your password to open the sandbox</string>
+    <string name="lock_password_hint">Password</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_wrong">Wrong password</string>
+    <string name="lock_cooldown">Try again in %1$d s</string>
+    <string name="lock_unlocking">Unlocking…</string>
+    <string name="lock_calc_error">Error</string>
+
+    <string name="app_lock">App lock &amp; disguise</string>
+    <string name="app_lock_summary">Password, duress wipe and calculator / calendar disguise</string>
+    <string name="lock_settings_note">The password protects the whole app. The duress password looks like a normal unlock but destroys every virtual space.</string>
+    <string name="lock_enable">Enable app lock</string>
+    <string name="lock_set_password">Set password</string>
+    <string name="lock_change_password">Change password</string>
+    <string name="lock_password_set">Password set</string>
+    <string name="lock_password_empty">Password cannot be empty</string>
+    <string name="lock_password_mismatch">The passwords do not match</string>
+    <string name="lock_old_password">Current password</string>
+    <string name="lock_new_password">New password</string>
+    <string name="lock_confirm_password">Confirm password</string>
+    <string name="lock_wrong_old_password">Current password is wrong</string>
+    <string name="lock_duress">Duress password</string>
+    <string name="lock_duress_set">Duress password is set</string>
+    <string name="lock_duress_unset">No duress password</string>
+    <string name="lock_duress_warning">Entering this password on the lock screen silently destroys every virtual app and space. This cannot be undone.</string>
+    <string name="lock_duress_remove">Remove duress password</string>
+    <string name="lock_disguise">Disguise</string>
+    <string name="lock_disguise_none">None</string>
+    <string name="lock_disguise_calculator">Calculator</string>
+    <string name="lock_disguise_calendar">Calendar</string>
+    <string name="lock_disguise_numeric_required">The calculator disguise needs a numeric password. Change the password first.</string>
+    <string name="lock_now">Lock now</string>
+    <string name="lock_locked_now">Locked</string>
+    <string name="lock_password_required">Set a password first</string>
+
+    <string name="disguise_calculator">Calculator</string>
+    <string name="disguise_calendar">Calendar</string>
+</resources>

@@ -12,6 +12,11 @@
     <PreferenceCategory app:title="@string/other">
 
         <Preference
+                android:key="app_lock"
+                android:title="@string/app_lock"
+                android:summary="@string/app_lock_summary" />
+
+        <Preference
                 android:key="fake_location"
                 android:title="@string/fake_location"
                 android:summary="@string/fake_location_summary" />

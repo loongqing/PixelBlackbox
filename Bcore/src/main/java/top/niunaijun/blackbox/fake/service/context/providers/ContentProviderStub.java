@@ -10,8 +10,12 @@ import top.niunaijun.blackbox.BlackBoxCore;
 import top.niunaijun.blackbox.fake.hook.ClassInvocationStub;
 import top.niunaijun.blackbox.utils.compat.ContextCompat;
 import top.niunaijun.blackbox.utils.Slog;
+import android.database.Cursor;
 import android.os.Bundle;
 import top.niunaijun.blackbox.utils.AttributionSourceUtils;
+import top.niunaijun.blackbox.privacy.PrivacyConfig;
+import top.niunaijun.blackbox.privacy.PrivacyRuntime;
+import top.niunaijun.blackbox.privacy.ProviderScopeFilter;
 
 
 public class ContentProviderStub extends ClassInvocationStub implements BContentProvider {
@@ -49,6 +53,17 @@ public class ContentProviderStub extends ClassInvocationStub implements BContent
         
         
         String methodName = method.getName();
+
+        if ("query".equals(methodName)) {
+            PrivacyConfig privacy = PrivacyRuntime.policyOrNull();
+            ProviderScopeFilter.Prepared prepared = ProviderScopeFilter.prepare(privacy, args);
+            AttributionSourceUtils.fixAttributionSourceInArgs(args);
+            Object result = method.invoke(mBase, args);
+            if (result instanceof Cursor) {
+                return ProviderScopeFilter.apply(privacy, prepared, (Cursor) result);
+            }
+            return result;
+        }
         
         
         

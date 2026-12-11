@@ -14,6 +14,7 @@ import android.os.RemoteException;
 import android.util.Log;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -401,7 +402,7 @@ public class BPackageManager extends BlackManager<IBPackageManagerService> {
                 List<ResolveInfo> result = service.queryIntentActivities(intent, flags, resolvedType, userId);
                 
                 transactionThrottler.reset();
-                return result;
+                return filterResolveInfos(result);
             } else {
                 Log.w(TAG, "PackageManager service is null, returning empty list for queryIntentActivities");
                 return Collections.emptyList();
@@ -419,7 +420,7 @@ public class BPackageManager extends BlackManager<IBPackageManagerService> {
                     if (service != null) {
                         List<ResolveInfo> result = service.queryIntentActivities(intent, flags, resolvedType, userId);
                         transactionThrottler.reset(); 
-                        return result;
+                        return filterResolveInfos(result);
                     }
                 } catch (Exception retryException) {
                     Log.e(TAG, "Retry failed for queryIntentActivities", retryException);
@@ -524,7 +525,7 @@ public class BPackageManager extends BlackManager<IBPackageManagerService> {
 
     public List<ApplicationInfo> getInstalledApplications(int flags, int userId) {
         try {
-            return getService().getInstalledApplications(flags, userId);
+            return filterApplications(getService().getInstalledApplications(flags, userId));
         } catch (RemoteException e) {
             e.printStackTrace();
         }
@@ -533,11 +534,66 @@ public class BPackageManager extends BlackManager<IBPackageManagerService> {
 
     public List<PackageInfo> getInstalledPackages(int flags, int userId) {
         try {
-            return getService().getInstalledPackages(flags, userId);
+            return filterPackages(getService().getInstalledPackages(flags, userId));
         } catch (RemoteException e) {
             e.printStackTrace();
         }
         return Collections.emptyList();
+    }
+
+    /**
+     * Strict app list hiding for virtual apps: when the per app privacy profile enables it, the
+     * sandbox only reports the app itself, core framework packages and the user's allowlist.
+     */
+    private boolean shouldFilterPackages() {
+        try {
+            return top.niunaijun.blackbox.privacy.PrivacyRuntime.isActive()
+                    && top.niunaijun.blackbox.privacy.PrivacyRuntime.policy().appListHidden;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private List<PackageInfo> filterPackages(List<PackageInfo> packages) {
+        if (!shouldFilterPackages() || packages == null) return packages;
+        List<PackageInfo> result = new ArrayList<>(packages.size());
+        for (PackageInfo info : packages) {
+            if (info == null) continue;
+            String name = info.packageName;
+            if (!top.niunaijun.blackbox.privacy.PrivacyRuntime.shouldHidePackage(name)) {
+                result.add(info);
+            }
+        }
+        return result;
+    }
+
+    private List<ApplicationInfo> filterApplications(List<ApplicationInfo> apps) {
+        if (!shouldFilterPackages() || apps == null) return apps;
+        List<ApplicationInfo> result = new ArrayList<>(apps.size());
+        for (ApplicationInfo info : apps) {
+            if (info == null) continue;
+            if (!top.niunaijun.blackbox.privacy.PrivacyRuntime.shouldHidePackage(info.packageName)) {
+                result.add(info);
+            }
+        }
+        return result;
+    }
+
+    private List<ResolveInfo> filterResolveInfos(List<ResolveInfo> infos) {
+        if (!shouldFilterPackages() || infos == null) return infos;
+        List<ResolveInfo> result = new ArrayList<>(infos.size());
+        for (ResolveInfo info : infos) {
+            if (info == null) continue;
+            String pkg = null;
+            if (info.activityInfo != null) pkg = info.activityInfo.packageName;
+            if (pkg == null && info.serviceInfo != null) pkg = info.serviceInfo.packageName;
+            if (pkg == null && info.providerInfo != null) pkg = info.providerInfo.packageName;
+            if (pkg == null) pkg = info.resolvePackageName;
+            if (!top.niunaijun.blackbox.privacy.PrivacyRuntime.shouldHidePackage(pkg)) {
+                result.add(info);
+            }
+        }
+        return result;
     }
 
     public void clearPackage(String packageName, int userId) {

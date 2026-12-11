@@ -74,6 +74,12 @@ class App : Application() {
                 Log.w("App", "Unable to apply dynamic colors: ${t.message}")
             }
             AppManager.doOnCreate(mContext)
+            try {
+                top.niunaijun.blackboxa.util.AppLockManager.install(this)
+                top.niunaijun.blackboxa.util.AppLockManager.restoreAlias(this)
+            } catch (t: Throwable) {
+                Log.w("App", "Unable to initialise app lock: ${t.message}")
+            }
         } catch (e: Exception) {
             Log.e("App", "Error in onCreate: ${e.message}")
         }

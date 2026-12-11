@@ -401,6 +401,9 @@ public class BActivityThread extends IBActivityThread.Stub {
 
         NativeCore.init(Build.VERSION.SDK_INT);
         assert packageContext != null;
+        // Load the per app privacy profile before IO redirection is configured: storage scopes
+        // and the /proc/cpuinfo redirect are part of that profile.
+        top.niunaijun.blackbox.privacy.PrivacyRuntime.init(packageName, getUserId());
         IOCore.get().enableRedirect(packageContext);
 
         AppBindData bindData = new AppBindData();
@@ -475,6 +478,7 @@ public class BActivityThread extends IBActivityThread.Stub {
             installProviders(mInitialApplication, bindData.processName, bindData.providers);
 
             onBeforeApplicationOnCreate(packageName, processName, application);
+            top.niunaijun.blackbox.privacy.PrivacyRuntime.onApplicationCreated(application);
             AppInstrumentation.get().callApplicationOnCreate(application);
             onAfterApplicationOnCreate(packageName, processName, application);
 

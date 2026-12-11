@@ -38,6 +38,26 @@ public class NativeCore {
     
     public static native boolean disableResourceLoading();
 
+    /** Replaces the property table used by the native {@code __system_property_get} hook. */
+    public static native void setSpoofedProperties(String[] keys, String[] values);
+
+    /**
+     * Installs the process local network guard.
+     *
+     * @param blockAll      refuse every non-loopback TCP connection / UDP send
+     * @param blockLan      refuse RFC1918, link local and CGNAT destinations
+     * @param blockedDomains DNS names (and their subdomains) that resolve to EAI_NONAME
+     * @param proxyType      0 none, 1 SOCKS5, 2 HTTP CONNECT
+     */
+    public static native void setNetworkPolicy(boolean blockAll, boolean blockLan,
+                                               String[] blockedDomains, int proxyType,
+                                               String proxyHost, int proxyPort,
+                                               String proxyUser, String proxyPass);
+
+    /** Zero-fills microphone buffers read through AudioRecord. */
+    public static native void setMicMuted(boolean muted);
+
+
 
     @Keep
     public static int getCallingUid(int origCallingUid) {

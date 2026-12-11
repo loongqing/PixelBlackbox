@@ -69,6 +69,11 @@ class SettingFragment : PreferenceFragmentCompat() {
             )
             true
         }
+        findPreference<Preference>("app_lock")?.setOnPreferenceClickListener {
+            startActivity(Intent(requireContext(),
+                    top.niunaijun.blackboxa.view.lock.LockSettingsActivity::class.java))
+            true
+        }
         findPreference<Preference>("open_source")?.setOnPreferenceClickListener {
             openUrl("https://github.com/loongqing/PixelBlackbox")
             true

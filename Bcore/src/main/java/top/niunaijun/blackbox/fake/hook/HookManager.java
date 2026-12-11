@@ -24,6 +24,7 @@ import top.niunaijun.blackbox.fake.service.ISettingsSystemProxy;
 import top.niunaijun.blackbox.fake.service.IConnectivityManagerProxy;
 import top.niunaijun.blackbox.fake.service.ISystemSensorManagerProxy;
 import top.niunaijun.blackbox.fake.service.IContentProviderProxy;
+import top.niunaijun.blackbox.fake.service.IClipboardProxy;
 import top.niunaijun.blackbox.fake.service.IXiaomiAttributionSourceProxy;
 import top.niunaijun.blackbox.fake.service.IXiaomiSettingsProxy;
 import top.niunaijun.blackbox.fake.service.IXiaomiMiuiServicesProxy;
@@ -124,6 +125,7 @@ public class HookManager {
             addInjector(new IAudioServiceProxy());
             addInjector(new ISensorPrivacyManagerProxy());
             addInjector(new ContentResolverProxy());
+            addInjector(new IClipboardProxy());
             addInjector(new SystemLibraryProxy());
             addInjector(new ReLinkerProxy());
             addInjector(new WorkManagerProxy());

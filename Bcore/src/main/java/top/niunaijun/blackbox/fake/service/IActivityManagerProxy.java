@@ -104,6 +104,14 @@ public class IActivityManagerProxy extends ClassInvocationStub {
     @Override
     public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
         try {
+            if (args != null && isLaunchMethod(method.getName())) {
+                for (Object arg : args) {
+                    if (arg instanceof Intent && isCrossAppBlocked((Intent) arg)) {
+                        Slog.w(TAG, "Blocked cross-app launch: " + ((Intent) arg).getComponent());
+                        return defaultValue(method.getReturnType());
+                    }
+                }
+            }
             return super.invoke(proxy, method, args);
         } catch (SecurityException e) {
             
@@ -213,6 +221,50 @@ public class IActivityManagerProxy extends ClassInvocationStub {
 
         protected int getUserIndex() {
             return getAuthIndex() + 1;
+        }
+    }
+
+    private static boolean isLaunchMethod(String name) {
+        return "startActivity".equals(name) || "startActivityAsUser".equals(name)
+                || "startActivityAsCaller".equals(name) || "startActivityAndWait".equals(name)
+                || "startService".equals(name) || "startServiceAsUser".equals(name)
+                || "bindService".equals(name) || "sendBroadcast".equals(name)
+                || "sendBroadcastAsUser".equals(name) || "sendOrderedBroadcast".equals(name)
+                || "sendOrderedBroadcastAsUser".equals(name);
+    }
+
+    private static Object defaultValue(Class<?> type) {
+        if (type == null || type == void.class) return null;
+        if (type == boolean.class) return false;
+        if (type == int.class) return 0;
+        if (type == long.class) return 0L;
+        return null;
+    }
+
+    private static boolean isCrossAppBlocked(Intent intent) {
+        try {
+            top.niunaijun.blackbox.privacy.PrivacyConfig config =
+                    top.niunaijun.blackbox.privacy.PrivacyRuntime.policy();
+            if (!config.intentIsolation) return false;
+            String target = null;
+            if (intent.getComponent() != null) {
+                target = intent.getComponent().getPackageName();
+            } else if (intent.getPackage() != null) {
+                target = intent.getPackage();
+            }
+            if (target == null) return false;
+            if (target.equals(top.niunaijun.blackbox.privacy.PrivacyRuntime.packageName())) {
+                return false;
+            }
+            // System UI, settings, permission controllers and the engine host stay reachable.
+            if (target.startsWith("com.android.") || target.startsWith("android")
+                    || target.startsWith("com.google.android.webview")
+                    || target.equals(top.niunaijun.blackbox.BlackBoxCore.getHostPkg())) {
+                return false;
+            }
+            return !config.visiblePackages.contains(target);
+        } catch (Throwable t) {
+            return false;
         }
     }
 

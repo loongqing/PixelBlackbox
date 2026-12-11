@@ -133,14 +133,36 @@ public class IOCore {
 
             if (BlackBoxCore.getContext().getExternalCacheDir() != null && context.getExternalCacheDir() != null) {
                 File external = BEnvironment.getExternalUserDir(BlackBoxCore.getUserId());
+                top.niunaijun.blackbox.privacy.PrivacyConfig privacy =
+                        top.niunaijun.blackbox.privacy.PrivacyRuntime.policyOrNull();
 
-                
-                rule.put("/sdcard", external.getAbsolutePath());
-                rule.put(String.format("/storage/emulated/%d", systemUserId), external.getAbsolutePath());
+                if (privacy != null && privacy.storageScope) {
+                    // Storage scope: the app sees an empty virtual /sdcard that only contains the
+                    // files the user explicitly mapped into it.
+                    File scope = BEnvironment.getStorageScopeDir(packageName, BlackBoxCore.getUserId());
+                    FileUtils.mkdirs(scope.getAbsolutePath());
+                    rule.put("/sdcard", scope.getAbsolutePath());
+                    rule.put("/mnt/sdcard", scope.getAbsolutePath());
+                    rule.put(String.format("/storage/emulated/%d", systemUserId), scope.getAbsolutePath());
+                    rule.put("/storage/emulated/0", scope.getAbsolutePath());
+                    rule.put("/storage/self/primary", scope.getAbsolutePath());
+                } else {
+                    rule.put("/sdcard", external.getAbsolutePath());
+                    rule.put(String.format("/storage/emulated/%d", systemUserId), external.getAbsolutePath());
 
-                blackRule.add("/sdcard/Pictures");
-                blackRule.add(String.format("/storage/emulated/%d/Pictures", systemUserId));
+                    blackRule.add("/sdcard/Pictures");
+                    blackRule.add(String.format("/storage/emulated/%d/Pictures", systemUserId));
+                }
+
+                if (privacy != null && privacy.fingerprintSpoof) {
+                    File fingerprintDir = BEnvironment.getFingerprintDir(packageName, BlackBoxCore.getUserId());
+                    File cpuInfo = new File(fingerprintDir, "cpuinfo");
+                    if (cpuInfo.exists()) {
+                        rule.put("/proc/cpuinfo", cpuInfo.getAbsolutePath());
+                    }
+                }
             }
+
             if (BlackBoxCore.get().isHideRoot()) {
                 hideRoot(rule);
             }

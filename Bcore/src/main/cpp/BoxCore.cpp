@@ -16,6 +16,14 @@
 #include "Utils/HexDump.h"
 #include "hidden_api.h"
 
+extern "C" void set_spoofed_properties(JNIEnv *env, jclass clazz, jobjectArray keys,
+                                       jobjectArray values);
+extern "C" void set_network_policy(JNIEnv *env, jclass clazz, jboolean blockAll,
+                                   jboolean blockLan, jobjectArray domains, jint proxyType,
+                                   jstring proxyHost, jint proxyPort, jstring proxyUser,
+                                   jstring proxyPass);
+extern "C" void set_mic_muted(JNIEnv *env, jclass clazz, jboolean muted);
+
 struct {
     JavaVM *vm;
     jclass NativeCoreClass;
@@ -138,6 +146,11 @@ static JNINativeMethod gMethods[] = {
         {"addIORule",  "(Ljava/lang/String;Ljava/lang/String;)V", (void *) addIORule},
         {"enableIO",   "()V",                                     (void *) enableIO},
         {"init",       "(I)V",                                    (void *) init},
+        {"setSpoofedProperties", "([Ljava/lang/String;[Ljava/lang/String;)V",
+                                                                    (void *) set_spoofed_properties},
+        {"setNetworkPolicy", "(ZZ[Ljava/lang/String;ILjava/lang/String;ILjava/lang/String;Ljava/lang/String;)V",
+                                                                    (void *) set_network_policy},
+        {"setMicMuted", "(Z)V",                                     (void *) set_mic_muted},
 };
 
 int registerNativeMethods(JNIEnv *env, const char *className,

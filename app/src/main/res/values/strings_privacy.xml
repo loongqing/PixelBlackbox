@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_privacy">Privacy sandbox</string>
+    <string name="privacy_settings">Privacy sandbox</string>
+    <string name="privacy_note">Changes apply the next time the app starts.</string>
+
+    <string name="privacy_storage">Storage scopes</string>
+    <string name="privacy_storage_scope">Virtual storage</string>
+    <string name="privacy_storage_scope_desc">The app sees an empty /sdcard; only the files you map below are visible.</string>
+    <string name="privacy_storage_map">Mapped files (%1$d)</string>
+    <string name="privacy_storage_map_desc">Choose files to expose inside the sandbox</string>
+    <string name="privacy_storage_pick">Map files</string>
+    <string name="privacy_storage_pick_gallery">Pick an image from the gallery</string>
+    <string name="privacy_storage_pick_file">Pick files</string>
+    <string name="privacy_storage_clear">Remove all mappings</string>
+    <string name="privacy_storage_clear_ok">Mappings removed</string>
+    <string name="privacy_mapping_ok">Mapped %1$s</string>
+    <string name="privacy_mapping_failed">Could not map this file</string>
+
+    <string name="privacy_contacts">Contact scopes</string>
+    <string name="privacy_contact_scope">Virtual contacts</string>
+    <string name="privacy_contact_scope_desc">Contact queries only return the selected contacts; none selected means an empty list.</string>
+    <string name="privacy_contact_pick">Select contacts (%1$d)</string>
+    <string name="privacy_contact_permission">Contacts permission is required to list contacts</string>
+    <string name="privacy_contact_pick_ok">Selected %1$d contacts</string>
+
+    <string name="privacy_clipboard">Clipboard</string>
+    <string name="privacy_clipboard_mode">Clipboard mode</string>
+    <string name="privacy_clipboard_isolated">Isolated (virtual clipboard)</string>
+    <string name="privacy_clipboard_empty">Always return empty</string>
+    <string name="privacy_clipboard_pass">Passthrough (real clipboard)</string>
+    <string name="privacy_clipboard_audit">Record clipboard reads</string>
+    <string name="privacy_clipboard_audit_view">View audit log</string>
+    <string name="privacy_audit_empty">No clipboard access recorded yet</string>
+
+    <string name="privacy_data">Disguised permissions &amp; blank data</string>
+    <string name="privacy_silent_grant">Report sensitive permissions as granted</string>
+    <string name="privacy_silent_grant_desc">Prevents permission dialogs and crashes; the data below is still blanked.</string>
+    <string name="privacy_blank_calllog">Empty call log</string>
+    <string name="privacy_blank_sms">Empty SMS/MMS</string>
+    <string name="privacy_blank_calendar">Empty calendar</string>
+    <string name="privacy_location">Location</string>
+    <string name="privacy_location_empty">Return no location</string>
+    <string name="privacy_location_fake">Virtual coordinates</string>
+    <string name="privacy_location_real">Real location</string>
+    <string name="privacy_location_set">Set coordinates</string>
+    <string name="privacy_location_lat">Latitude</string>
+    <string name="privacy_location_lng">Longitude</string>
+
+    <string name="privacy_sensors">Sensors</string>
+    <string name="privacy_sensors_disable">Block motion sensors</string>
+    <string name="privacy_sensors_desc">Accelerometer, gyroscope, magnetometer and step sensors report nothing.</string>
+
+    <string name="privacy_fingerprint">Device fingerprint</string>
+    <string name="privacy_fingerprint_spoof">Randomize hardware identity</string>
+    <string name="privacy_fingerprint_desc">Per-app Android ID, OAID/AAID, IMEI/MEID, Wi-Fi, Build and cpuinfo.</string>
+    <string name="privacy_fingerprint_device">Device: %1$s</string>
+    <string name="privacy_fingerprint_reset">Reset identity</string>
+    <string name="privacy_fingerprint_reset_ok">New identity generated</string>
+    <string name="privacy_reset_confirm">Generate a new identity for this app?</string>
+
+    <string name="privacy_network">Network</string>
+    <string name="privacy_network_block">Block all network access</string>
+    <string name="privacy_network_lan">Block LAN scanning</string>
+    <string name="privacy_network_trackers">Block tracker domains</string>
+    <string name="privacy_proxy">Proxy</string>
+    <string name="privacy_proxy_none">None</string>
+    <string name="privacy_proxy_socks">SOCKS5</string>
+    <string name="privacy_proxy_http">HTTP CONNECT</string>
+    <string name="privacy_proxy_configure">Configure proxy</string>
+    <string name="privacy_proxy_host">Host</string>
+    <string name="privacy_proxy_port">Port</string>
+    <string name="privacy_proxy_user">Username (optional)</string>
+    <string name="privacy_proxy_pass">Password (optional)</string>
+
+    <string name="privacy_isolation">Sandbox isolation</string>
+    <string name="privacy_applist_hide">Hide other apps</string>
+    <string name="privacy_applist_hide_desc">The app only sees itself, system components and the apps you allow.</string>
+    <string name="privacy_visible_apps">Allowed apps (%1$d)</string>
+    <string name="privacy_pick_apps">Allowed apps</string>
+    <string name="privacy_intent_isolation">Block cross-app launches</string>
+
+    <string name="privacy_windows">Screen &amp; lifecycle</string>
+    <string name="privacy_flag_secure">Block screenshots</string>
+    <string name="privacy_ephemeral">Ephemeral app</string>
+    <string name="privacy_ephemeral_desc">Wipes data and generates a new identity after the app leaves the foreground.</string>
+    <string name="privacy_mic">Mute microphone</string>
+    <string name="privacy_mic_desc">AudioRecord returns silence (best effort, depends on the ROM).</string>
+
+    <string name="privacy_saved">Saved</string>
+    <string name="privacy_title_fmt">%1$s privacy</string>
+    <string name="privacy_contacts_empty">No contacts found</string>
+    <string name="privacy_visible_none">No apps</string>
+    <string name="privacy_storage_none">No mapped files</string>
+</resources>

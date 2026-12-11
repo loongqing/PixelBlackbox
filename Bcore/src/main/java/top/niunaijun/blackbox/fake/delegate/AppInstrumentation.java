@@ -113,6 +113,10 @@ public final class AppInstrumentation extends BaseInstrumentationDelegate implem
             activity.getTheme().applyStyle(info.theme, true);
         }
         ActivityManagerCompat.setActivityOrientation(activity, info.screenOrientation);
+        try {
+            top.niunaijun.blackbox.privacy.PrivacyRuntime.onActivityCreated(activity);
+        } catch (Throwable ignored) {
+        }
     }
 
     @Override
@@ -132,6 +136,24 @@ public final class AppInstrumentation extends BaseInstrumentationDelegate implem
     public void callActivityOnCreate(Activity activity, Bundle icicle) {
         checkActivity(activity);
         super.callActivityOnCreate(activity, icicle);
+    }
+
+    @Override
+    public void callActivityOnResume(Activity activity) {
+        super.callActivityOnResume(activity);
+        try {
+            top.niunaijun.blackbox.privacy.EphemeralSession.onActivityResumed();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    @Override
+    public void callActivityOnPause(Activity activity) {
+        super.callActivityOnPause(activity);
+        try {
+            top.niunaijun.blackbox.privacy.EphemeralSession.onActivityPaused();
+        } catch (Throwable ignored) {
+        }
     }
 
     @Override

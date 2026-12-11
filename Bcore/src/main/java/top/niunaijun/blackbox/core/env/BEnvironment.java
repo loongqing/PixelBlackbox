@@ -67,6 +67,35 @@ public class BEnvironment {
         return new File(getSystemDir(), "fake-location.conf");
     }
 
+    // ---- Privacy scopes -------------------------------------------------
+
+    public static File getPrivacyDir() {
+        return new File(getVirtualRoot(), "privacy");
+    }
+
+    public static File getPrivacyFile(String packageName, int userId) {
+        return new File(getPrivacyDir(), String.format(Locale.CHINA, "%d/%s.json", userId, packageName));
+    }
+
+    public static File getPrivacyAuditFile() {
+        return new File(getPrivacyDir(), "clipboard-audit.log");
+    }
+
+    public static File getStorageScopeDir(String packageName, int userId) {
+        return new File(getVirtualRoot(),
+                String.format(Locale.CHINA, "scopes/storage/%d/%s", userId, packageName));
+    }
+
+    public static File getFingerprintDir(String packageName, int userId) {
+        return new File(getPrivacyDir(),
+                String.format(Locale.CHINA, "fingerprint/%d/%s", userId, packageName));
+    }
+
+    public static File getVirtualClipboardFile(String packageName, int userId) {
+        return new File(getPrivacyDir(),
+                String.format(Locale.CHINA, "clipboard/%d/%s.txt", userId, packageName));
+    }
+
     public static File getPackageConf(String packageName) {
         return new File(getAppDir(packageName), "package.conf");
     }

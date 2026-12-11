@@ -135,6 +135,7 @@ class LauncherActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!ensureUnlocked()) return
         configureWindow()
         setContentView(R.layout.activity_launcher)
         bindViews()
@@ -149,12 +150,25 @@ class LauncherActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (!ensureUnlocked()) return
         SandboxSessionNotifier.cancel(this)
         updateClock()
         val now = SystemClock.elapsedRealtime()
         if (now - lastLoadedAt > RELOAD_THROTTLE_MS) {
             loadApps()
         }
+    }
+
+    private fun ensureUnlocked(): Boolean {
+        if (isFinishing) return false
+        if (top.niunaijun.blackboxa.util.AppLockManager.isEnabled(this)
+                && !top.niunaijun.blackboxa.util.AppLockManager.isUnlocked()) {
+            startActivity(Intent(this,
+                    top.niunaijun.blackboxa.view.lock.LockActivity::class.java))
+            finish()
+            return false
+        }
+        return true
     }
 
     override fun onNewIntent(intent: Intent?) {

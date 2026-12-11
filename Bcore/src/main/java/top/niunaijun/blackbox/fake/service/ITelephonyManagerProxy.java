@@ -44,13 +44,43 @@ public class ITelephonyManagerProxy extends BinderInvocationStub {
         return false;
     }
 
+    private static top.niunaijun.blackbox.privacy.PrivacyConfig privacy() {
+        return top.niunaijun.blackbox.privacy.PrivacyRuntime.policy();
+    }
+
+    private static boolean fingerprint() {
+        return privacy().fingerprintSpoof;
+    }
+
+    private static String deviceId() {
+        String value = privacy().imei;
+        if (fingerprint() && value != null && !value.isEmpty()) return value;
+        return Md5Utils.md5(BlackBoxCore.getHostPkg());
+    }
+
+    private static String meid() {
+        String value = privacy().meid;
+        if (fingerprint() && value != null && !value.isEmpty()) return value;
+        return Md5Utils.md5(BlackBoxCore.getHostPkg());
+    }
+
+    private static String imsi() {
+        String value = privacy().imsi;
+        if (fingerprint() && value != null && !value.isEmpty()) return value;
+        return Md5Utils.md5(BlackBoxCore.getHostPkg());
+    }
+
+    private static boolean blankCell() {
+        return privacy().isEmptyLocation();
+    }
+
     @ProxyMethod("getDeviceId")
     public static class GetDeviceId extends MethodHook {
         @Override
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
 
 
-            return Md5Utils.md5(BlackBoxCore.getHostPkg());
+            return deviceId();
         }
     }
 
@@ -60,7 +90,7 @@ public class ITelephonyManagerProxy extends BinderInvocationStub {
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
 
 
-            return Md5Utils.md5(BlackBoxCore.getHostPkg());
+            return deviceId();
         }
     }
 
@@ -68,9 +98,7 @@ public class ITelephonyManagerProxy extends BinderInvocationStub {
     public static class GetMeidForSlot extends MethodHook {
         @Override
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
-
-
-            return Md5Utils.md5(BlackBoxCore.getHostPkg());
+            return meid();
         }
     }
 
@@ -95,7 +123,7 @@ public class ITelephonyManagerProxy extends BinderInvocationStub {
     public static class GetSubscriberId extends MethodHook {
         @Override
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
-            return Md5Utils.md5(BlackBoxCore.getHostPkg());
+            return imsi();
         }
     }
 
@@ -103,7 +131,7 @@ public class ITelephonyManagerProxy extends BinderInvocationStub {
     public static class GetDeviceIdWithFeature extends MethodHook {
         @Override
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
-            return Md5Utils.md5(BlackBoxCore.getHostPkg());
+            return deviceId();
         }
     }
 
@@ -112,6 +140,7 @@ public class ITelephonyManagerProxy extends BinderInvocationStub {
         @Override
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
             Log.d(TAG, "getCellLocation");
+            if (blankCell()) return null;
             if (BLocationManager.isFakeLocationEnable()) {
                 BCell cell = BLocationManager.get().getCell(BActivityThread.getUserId(), BActivityThread.getAppPackageName());
                 if (cell != null) {
@@ -127,6 +156,7 @@ public class ITelephonyManagerProxy extends BinderInvocationStub {
     public static class GetAllCellInfo extends MethodHook {
         @Override
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
+            if (blankCell()) return new java.util.ArrayList<BCell>();
             if (BLocationManager.isFakeLocationEnable()) {
                 List<BCell> cell = BLocationManager.get().getAllCell(BActivityThread.getUserId(), BActivityThread.getAppPackageName());
                 
@@ -166,6 +196,7 @@ public class ITelephonyManagerProxy extends BinderInvocationStub {
         @Override
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
             Log.d(TAG, "getNeighboringCellInfo");
+            if (blankCell()) return null;
             if (BLocationManager.isFakeLocationEnable()) {
                 List<BCell> cell = BLocationManager.get().getNeighboringCell(BActivityThread.getUserId(), BActivityThread.getAppPackageName());
                 

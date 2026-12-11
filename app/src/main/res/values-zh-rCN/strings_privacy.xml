@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_privacy">隐私沙盒</string>
+    <string name="privacy_settings">隐私沙盒</string>
+    <string name="privacy_note">修改会在该应用下次启动时生效。</string>
+
+    <string name="privacy_storage">存储作用域</string>
+    <string name="privacy_storage_scope">虚拟存储</string>
+    <string name="privacy_storage_scope_desc">应用看到的是一个空的 /sdcard，只有你在下面映射的文件可见。</string>
+    <string name="privacy_storage_map">已映射文件（%1$d）</string>
+    <string name="privacy_storage_map_desc">选择要暴露给沙盒的文件</string>
+    <string name="privacy_storage_pick">映射文件</string>
+    <string name="privacy_storage_pick_gallery">从相册选择图片</string>
+    <string name="privacy_storage_pick_file">从文件管理器选择</string>
+    <string name="privacy_storage_clear">清空所有映射</string>
+    <string name="privacy_storage_clear_ok">映射已清空</string>
+    <string name="privacy_mapping_ok">已映射 %1$s</string>
+    <string name="privacy_mapping_failed">无法映射该文件</string>
+
+    <string name="privacy_contacts">联系人作用域</string>
+    <string name="privacy_contact_scope">虚拟通讯录</string>
+    <string name="privacy_contact_scope_desc">通讯录查询只返回你勾选的联系人；不勾选则返回空列表。</string>
+    <string name="privacy_contact_pick">选择联系人（%1$d）</string>
+    <string name="privacy_contact_permission">列出联系人需要通讯录权限</string>
+    <string name="privacy_contact_pick_ok">已选择 %1$d 个联系人</string>
+
+    <string name="privacy_clipboard">剪贴板</string>
+    <string name="privacy_clipboard_mode">剪贴板模式</string>
+    <string name="privacy_clipboard_isolated">隔离（虚拟剪贴板）</string>
+    <string name="privacy_clipboard_empty">始终返回空</string>
+    <string name="privacy_clipboard_pass">直通（真实剪贴板）</string>
+    <string name="privacy_clipboard_audit">记录剪贴板读取</string>
+    <string name="privacy_clipboard_audit_view">查看审计日志</string>
+    <string name="privacy_audit_empty">还没有剪贴板访问记录</string>
+
+    <string name="privacy_data">权限伪装与空白数据</string>
+    <string name="privacy_silent_grant">敏感权限显示为已授予</string>
+    <string name="privacy_silent_grant_desc">避免权限弹窗和闪退；下面的数据仍然返回空。</string>
+    <string name="privacy_blank_calllog">空白通话记录</string>
+    <string name="privacy_blank_sms">空白短信/彩信</string>
+    <string name="privacy_blank_calendar">空白日历</string>
+    <string name="privacy_location">定位</string>
+    <string name="privacy_location_empty">不返回任何位置</string>
+    <string name="privacy_location_fake">虚拟经纬度</string>
+    <string name="privacy_location_real">真实定位</string>
+    <string name="privacy_location_set">设置经纬度</string>
+    <string name="privacy_location_lat">纬度</string>
+    <string name="privacy_location_lng">经度</string>
+
+    <string name="privacy_sensors">传感器</string>
+    <string name="privacy_sensors_disable">禁止运动传感器</string>
+    <string name="privacy_sensors_desc">加速度计、陀螺仪、磁力计、计步器都返回空列表。</string>
+
+    <string name="privacy_fingerprint">设备指纹</string>
+    <string name="privacy_fingerprint_spoof">随机化硬件身份</string>
+    <string name="privacy_fingerprint_desc">每个应用独立的 Android ID、OAID/AAID、IMEI/MEID、Wi-Fi、Build 与 cpuinfo。</string>
+    <string name="privacy_fingerprint_device">设备：%1$s</string>
+    <string name="privacy_fingerprint_reset">重置身份</string>
+    <string name="privacy_fingerprint_reset_ok">已生成新的身份</string>
+    <string name="privacy_reset_confirm">为这个应用生成一套全新的硬件身份？</string>
+
+    <string name="privacy_network">网络</string>
+    <string name="privacy_network_block">禁止一切联网</string>
+    <string name="privacy_network_lan">禁止局域网扫描</string>
+    <string name="privacy_network_trackers">拦截追踪器域名</string>
+    <string name="privacy_proxy">代理</string>
+    <string name="privacy_proxy_none">不使用</string>
+    <string name="privacy_proxy_socks">SOCKS5</string>
+    <string name="privacy_proxy_http">HTTP CONNECT</string>
+    <string name="privacy_proxy_configure">配置代理</string>
+    <string name="privacy_proxy_host">主机</string>
+    <string name="privacy_proxy_port">端口</string>
+    <string name="privacy_proxy_user">用户名（可选）</string>
+    <string name="privacy_proxy_pass">密码（可选）</string>
+
+    <string name="privacy_isolation">沙盒隔离</string>
+    <string name="privacy_applist_hide">隐藏其他应用</string>
+    <string name="privacy_applist_hide_desc">应用只能看到自己、系统组件和你放行的应用。</string>
+    <string name="privacy_visible_apps">放行应用（%1$d）</string>
+    <string name="privacy_pick_apps">放行应用</string>
+    <string name="privacy_intent_isolation">阻断跨应用拉起</string>
+
+    <string name="privacy_windows">屏幕与生命周期</string>
+    <string name="privacy_flag_secure">禁止截屏/录屏</string>
+    <string name="privacy_ephemeral">阅后即焚</string>
+    <string name="privacy_ephemeral_desc">应用退到后台后销毁数据并生成新身份，下次启动像换了台手机。</string>
+    <string name="privacy_mic">麦克风静音</string>
+    <string name="privacy_mic_desc">AudioRecord 读到全 0 音频（尽力而为，取决于 ROM）。</string>
+
+    <string name="privacy_saved">已保存</string>
+    <string name="privacy_title_fmt">%1$s 隐私</string>
+    <string name="privacy_contacts_empty">没有联系人</string>
+    <string name="privacy_visible_none">没有其他应用</string>
+    <string name="privacy_storage_none">没有映射文件</string>
+</resources>

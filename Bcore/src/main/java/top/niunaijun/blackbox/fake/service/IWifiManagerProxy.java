@@ -43,9 +43,21 @@ public class IWifiManagerProxy extends BinderInvocationStub {
         @Override
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
             WifiInfo wifiInfo = (WifiInfo) method.invoke(who, args);
-            BRWifiInfo.get(wifiInfo)._set_mBSSID("ac:62:5a:82:65:c4");
-            BRWifiInfo.get(wifiInfo)._set_mMacAddress("ac:62:5a:82:65:c4");
-            BRWifiInfo.get(wifiInfo)._set_mWifiSsid(BRWifiSsid.get().createFromAsciiEncoded("BlackBox_Wifi"));
+            if (wifiInfo == null) return null;
+            top.niunaijun.blackbox.privacy.PrivacyConfig policy =
+                    top.niunaijun.blackbox.privacy.PrivacyRuntime.policy();
+            String mac = policy.fingerprintSpoof && !policy.wifiMac.isEmpty()
+                    ? policy.wifiMac : "ac:62:5a:82:65:c4";
+            String bssid = policy.fingerprintSpoof && !policy.wifiBssid.isEmpty()
+                    ? policy.wifiBssid : mac;
+            String ssid = policy.fingerprintSpoof && !policy.wifiSsid.isEmpty()
+                    ? policy.wifiSsid : "PixelBox_Wifi";
+            try {
+                BRWifiInfo.get(wifiInfo)._set_mBSSID(bssid);
+                BRWifiInfo.get(wifiInfo)._set_mMacAddress(mac);
+                BRWifiInfo.get(wifiInfo)._set_mWifiSsid(BRWifiSsid.get().createFromAsciiEncoded(ssid));
+            } catch (Throwable ignored) {
+            }
             return wifiInfo;
         }
 

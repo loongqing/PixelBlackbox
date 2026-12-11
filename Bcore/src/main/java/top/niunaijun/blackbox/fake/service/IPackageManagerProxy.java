@@ -414,8 +414,12 @@ public class IPackageManagerProxy extends BinderInvocationStub {
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
             String permission = (String) args[0];
             String packageName = (String) args[1];
-            
-            
+
+            if (isSensitivePermission(permission) && silentGrantEnabled()) {
+                Slog.d(TAG, "CheckPermission: silently granting " + permission);
+                return PackageManager.PERMISSION_GRANTED;
+            }
+
             if (isAudioPermission(permission)) {
                 Slog.d(TAG, "SimpleAudioPermissionHook: Granting audio permission: " + permission + " to " + packageName);
                 return PackageManager.PERMISSION_GRANTED;
@@ -444,8 +448,12 @@ public class IPackageManagerProxy extends BinderInvocationStub {
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
             String permission = (String) args[0];
             String packageName = (String) args[1];
-            
-            
+
+            if (isSensitivePermission(permission) && silentGrantEnabled()) {
+                Slog.d(TAG, "CheckSelfPermission: silently granting " + permission);
+                return PackageManager.PERMISSION_GRANTED;
+            }
+
             if (isAudioPermission(permission)) {
                 Slog.d(TAG, "CheckSelfPermission: Granting audio permission: " + permission + " to " + packageName);
                 return PackageManager.PERMISSION_GRANTED;
@@ -474,8 +482,11 @@ public class IPackageManagerProxy extends BinderInvocationStub {
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
             String permission = (String) args[0];
             String packageName = (String) args[1];
-            
-            
+
+            if (isSensitivePermission(permission) && silentGrantEnabled()) {
+                return false;
+            }
+
             if (isAudioPermission(permission)) {
                 Slog.d(TAG, "ShouldShowRequestPermissionRationale: Not showing rationale for audio permission: " + permission);
                 return false;
@@ -526,6 +537,57 @@ public class IPackageManagerProxy extends BinderInvocationStub {
     }
 
     
+    private static boolean silentGrantEnabled() {
+        try {
+            return !top.niunaijun.blackbox.privacy.PrivacyRuntime.isActive()
+                    || top.niunaijun.blackbox.privacy.PrivacyRuntime.policy().silentGrant;
+        } catch (Throwable t) {
+            return true;
+        }
+    }
+
+    /** Permissions that are presented as granted while the data layer returns blank data. */
+    private static boolean isSensitivePermission(String permission) {
+        if (permission == null) return false;
+        switch (permission) {
+            case android.Manifest.permission.READ_CONTACTS:
+            case android.Manifest.permission.WRITE_CONTACTS:
+            case android.Manifest.permission.GET_ACCOUNTS:
+            case android.Manifest.permission.ACCESS_FINE_LOCATION:
+            case android.Manifest.permission.ACCESS_COARSE_LOCATION:
+            case android.Manifest.permission.ACCESS_BACKGROUND_LOCATION:
+            case android.Manifest.permission.READ_CALL_LOG:
+            case android.Manifest.permission.WRITE_CALL_LOG:
+            case android.Manifest.permission.PROCESS_OUTGOING_CALLS:
+            case android.Manifest.permission.READ_SMS:
+            case android.Manifest.permission.SEND_SMS:
+            case android.Manifest.permission.RECEIVE_SMS:
+            case android.Manifest.permission.RECEIVE_MMS:
+            case android.Manifest.permission.RECEIVE_WAP_PUSH:
+            case android.Manifest.permission.READ_CALENDAR:
+            case android.Manifest.permission.WRITE_CALENDAR:
+            case android.Manifest.permission.CAMERA:
+            case android.Manifest.permission.READ_PHONE_STATE:
+            case android.Manifest.permission.READ_PHONE_NUMBERS:
+            case android.Manifest.permission.READ_PRIVILEGED_PHONE_STATE:
+            case android.Manifest.permission.BODY_SENSORS:
+            case android.Manifest.permission.ACTIVITY_RECOGNITION:
+            case android.Manifest.permission.CALL_PHONE:
+            case android.Manifest.permission.ANSWER_PHONE_CALLS:
+            case android.Manifest.permission.USE_SIP:
+            case android.Manifest.permission.ADD_VOICEMAIL:
+            case android.Manifest.permission.READ_VOICEMAIL:
+            case android.Manifest.permission.WRITE_VOICEMAIL:
+            case android.Manifest.permission.UWB_RANGING:
+            case android.Manifest.permission.BLUETOOTH_SCAN:
+            case android.Manifest.permission.BLUETOOTH_CONNECT:
+            case android.Manifest.permission.BLUETOOTH_ADVERTISE:
+                return true;
+            default:
+                return false;
+        }
+    }
+
     private static boolean isStorageOrMediaPermission(String permission) {
         if (permission == null) return false;
         

@@ -1,5 +1,6 @@
 package top.niunaijun.blackbox.fake.service.context.providers;
 
+import android.database.Cursor;
 import android.os.IInterface;
 
 import java.lang.reflect.Method;
@@ -8,6 +9,9 @@ import black.android.content.BRAttributionSource;
 import top.niunaijun.blackbox.BlackBoxCore;
 import top.niunaijun.blackbox.fake.hook.ClassInvocationStub;
 import top.niunaijun.blackbox.utils.compat.ContextCompat;
+import top.niunaijun.blackbox.privacy.PrivacyConfig;
+import top.niunaijun.blackbox.privacy.PrivacyRuntime;
+import top.niunaijun.blackbox.privacy.ProviderScopeFilter;
 
 
 public class SystemProviderStub extends ClassInvocationStub implements BContentProvider {
@@ -47,6 +51,30 @@ public class SystemProviderStub extends ClassInvocationStub implements BContentP
         }
         
         String methodName = method.getName();
+
+        if ("query".equals(methodName)) {
+            PrivacyConfig privacy = PrivacyRuntime.policyOrNull();
+            ProviderScopeFilter.Prepared prepared = ProviderScopeFilter.prepare(privacy, args);
+            if (args != null) {
+                Class<?> attributionSourceClass = BRAttributionSource.getRealClass();
+                for (int i = 0; i < args.length; i++) {
+                    Object arg = args[i];
+                    if (arg != null && attributionSourceClass != null
+                            && arg.getClass().getName().equals(attributionSourceClass.getName())) {
+                        ContextCompat.fixAttributionSourceState(arg, BlackBoxCore.getHostUid());
+                    }
+                }
+            }
+            Object result = method.invoke(mBase, args);
+            if (result instanceof Cursor) {
+                Cursor filtered = ProviderScopeFilter.apply(privacy, prepared, (Cursor) result);
+                if (isSettingsAuthority(prepared.uri)) {
+                    filtered = top.niunaijun.blackbox.privacy.SettingsSpoof.rewrite(filtered, privacy);
+                }
+                return filtered;
+            }
+            return result;
+        }
         
         
         
@@ -84,6 +112,13 @@ public class SystemProviderStub extends ClassInvocationStub implements BContentP
             }
         }
         return method.invoke(mBase, args);
+    }
+
+    private static boolean isSettingsAuthority(android.net.Uri uri) {
+        if (uri == null) return false;
+        String authority = uri.getAuthority();
+        return "settings".equals(authority) || "settings_secure".equals(authority)
+                || "settings_system".equals(authority) || "settings_global".equals(authority);
     }
 
     private boolean isSystemProviderAuthority(String authority) {

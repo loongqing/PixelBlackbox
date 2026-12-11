@@ -193,7 +193,7 @@ class BlackBoxLoader {
                                         
                                         val intent =
                                                 android.content.Intent(
-                                                        "top.niunaijun.blackboxa.REQUEST_STORAGE_PERMISSION"
+                                                        "io.lq.pixelbox.REQUEST_STORAGE_PERMISSION"
                                                 )
                                         intent.putExtra("package_name", packageName)
                                         intent.putExtra("user_id", userId)

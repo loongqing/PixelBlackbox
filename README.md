@@ -50,8 +50,8 @@ settings screen is a regular app icon on the home screen.
     screen long-press menu. `WelcomeActivity` still prepares the app list before `MainActivity`,
     so the install picker keeps working. Sandbox apps are listed as rows (icon, app name, package
     name) and can still be reordered by dragging. The toolbar overflow menu was removed; fake
-    location, the source link and the Telegram group now live in the settings screen. The app
-    manager toolbar has a back arrow (and system back works as usual) to return to the launcher.
+    location and the current project source link now live in the settings screen. The app manager
+    toolbar has a back arrow (and system back works as usual) to return to the launcher.
 *   **Starting feedback**: tapping an app opens one dedicated Material 3 loading page (icon,
     "Starting <app>", progress indicator and a text cancel button) that stays in front until the
     sandbox app takes over. Bcore's own launch screen is disabled in `BlackBoxLoader`

@@ -72,6 +72,7 @@ public class ContentProviderStub extends ClassInvocationStub implements BContent
                             "Blocked by contact scope: " + uri);
                 }
             }
+            AttributionSourceUtils.fixAttributionSourceInArgs(args);
             return method.invoke(mBase, args);
         }
 

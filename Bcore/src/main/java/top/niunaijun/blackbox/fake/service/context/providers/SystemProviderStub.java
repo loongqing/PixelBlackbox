@@ -100,6 +100,8 @@ public class SystemProviderStub extends ClassInvocationStub implements BContentP
                             "Blocked by storage scope: " + uri);
                 }
             }
+            top.niunaijun.blackbox.utils.AttributionSourceUtils
+                    .fixAttributionSourceInArgs(args);
             return method.invoke(mBase, args);
         }
         

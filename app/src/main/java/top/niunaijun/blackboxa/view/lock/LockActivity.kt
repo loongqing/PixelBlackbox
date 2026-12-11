@@ -108,7 +108,7 @@ class LockActivity : AppCompatActivity() {
             setTextColor(Color.DKGRAY)
             maxLines = 2
         }
-        root.addView(calcDisplay, LinearLayout.LayoutParams(
+        root.addView(calcDisplay!!, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1.2f))
 
         val grid = GridLayout(this).apply {

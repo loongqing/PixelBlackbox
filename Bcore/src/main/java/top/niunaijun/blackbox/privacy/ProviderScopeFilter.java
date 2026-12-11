@@ -193,6 +193,10 @@ public final class ProviderScopeFilter {
         }
     }
 
+    public static Cursor emptyResult(Prepared prepared) {
+        return emptyCursor(prepared == null ? null : prepared.originalProjection, null);
+    }
+
     private static MatrixCursor emptyCursor(String[] projection, Cursor source) {
         String[] columns = projection;
         if (columns == null) {

@@ -65,7 +65,17 @@ public class SystemProviderStub extends ClassInvocationStub implements BContentP
                     }
                 }
             }
-            Object result = method.invoke(mBase, args);
+            Object result;
+            try {
+                result = method.invoke(mBase, args);
+            } catch (Throwable t) {
+                Throwable cause = t.getCause() != null ? t.getCause() : t;
+                if (cause instanceof SecurityException && privacy != null
+                        && privacy.silentGrant) {
+                    return ProviderScopeFilter.emptyResult(prepared);
+                }
+                throw cause;
+            }
             if (result instanceof Cursor) {
                 Cursor filtered = ProviderScopeFilter.apply(privacy, prepared, (Cursor) result);
                 if (isSettingsAuthority(prepared.uri)) {

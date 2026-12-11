@@ -87,7 +87,19 @@ public final class SensorScope {
             field.setAccessible(true);
             Class<?> type = field.getType();
             if (!List.class.isAssignableFrom(type)) return;
-            field.set(target, value);
+            try {
+                field.set(target, value);
+            } catch (IllegalAccessException e) {
+                try {
+                    java.lang.reflect.Field modifiers = java.lang.reflect.Field.class
+                            .getDeclaredField("modifiers");
+                    modifiers.setAccessible(true);
+                    modifiers.setInt(field, field.getModifiers()
+                            & ~java.lang.reflect.Modifier.FINAL);
+                    field.set(target, value);
+                } catch (Throwable ignored) {
+                }
+            }
         } catch (Throwable ignored) {
         }
     }

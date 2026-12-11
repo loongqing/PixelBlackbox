@@ -50,6 +50,14 @@ class MainActivity : LoadingActivity() {
         try {
             super.onCreate(savedInstanceState)
 
+            if (top.niunaijun.blackboxa.util.AppLockManager.isEnabled(this)
+                    && !top.niunaijun.blackboxa.util.AppLockManager.isUnlocked()) {
+                startActivity(Intent(this,
+                        top.niunaijun.blackboxa.view.lock.LockActivity::class.java))
+                finish()
+                return
+            }
+
             try {
                 BlackBoxCore.get().onBeforeMainActivityOnCreate(this)
             } catch (e: Exception) {

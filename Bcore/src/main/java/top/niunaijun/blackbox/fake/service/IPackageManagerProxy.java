@@ -569,15 +569,15 @@ public class IPackageManagerProxy extends BinderInvocationStub {
             case android.Manifest.permission.CAMERA:
             case android.Manifest.permission.READ_PHONE_STATE:
             case android.Manifest.permission.READ_PHONE_NUMBERS:
-            case android.Manifest.permission.READ_PRIVILEGED_PHONE_STATE:
+            case "android.permission.READ_PRIVILEGED_PHONE_STATE":
             case android.Manifest.permission.BODY_SENSORS:
             case android.Manifest.permission.ACTIVITY_RECOGNITION:
             case android.Manifest.permission.CALL_PHONE:
             case android.Manifest.permission.ANSWER_PHONE_CALLS:
             case android.Manifest.permission.USE_SIP:
             case android.Manifest.permission.ADD_VOICEMAIL:
-            case android.Manifest.permission.READ_VOICEMAIL:
-            case android.Manifest.permission.WRITE_VOICEMAIL:
+            case "android.permission.READ_VOICEMAIL":
+            case "android.permission.WRITE_VOICEMAIL":
             case android.Manifest.permission.UWB_RANGING:
             case android.Manifest.permission.BLUETOOTH_SCAN:
             case android.Manifest.permission.BLUETOOTH_CONNECT:

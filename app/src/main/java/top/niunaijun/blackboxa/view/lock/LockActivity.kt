@@ -40,7 +40,7 @@ class LockActivity : AppCompatActivity() {
     private var blockedUntil = 0L
     private var busy = false
 
-    private var display: TextView? = null
+    private var calcDisplay: TextView? = null
     private var expression: String = ""
     private var titleTapCount = 0
     private var lastTitleTap = 0L
@@ -100,7 +100,7 @@ class LockActivity : AppCompatActivity() {
 
     private fun showCalculator() {
         val root = columnRoot()
-        display = TextView(this).apply {
+        calcDisplay = TextView(this).apply {
             text = "0"
             textSize = 34f
             gravity = Gravity.END or Gravity.CENTER_VERTICAL
@@ -108,7 +108,7 @@ class LockActivity : AppCompatActivity() {
             setTextColor(Color.DKGRAY)
             maxLines = 2
         }
-        root.addView(display, LinearLayout.LayoutParams(
+        root.addView(calcDisplay, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1.2f))
 
         val grid = GridLayout(this).apply {
@@ -156,13 +156,13 @@ class LockActivity : AppCompatActivity() {
         when (key) {
             "C" -> {
                 expression = ""
-                display?.text = "0"
+                calcDisplay?.text = "0"
             }
             "⌫" -> {
                 if (expression.isNotEmpty()) {
                     expression = expression.substring(0, expression.length - 1)
                 }
-                display?.text = if (expression.isEmpty()) "0" else expression
+                calcDisplay?.text = if (expression.isEmpty()) "0" else expression
             }
             "=" -> {
                 if (expression.isEmpty()) return
@@ -178,12 +178,12 @@ class LockActivity : AppCompatActivity() {
                 }
                 val result = evaluate(expression)
                 expression = if (result == null) "" else format(result)
-                display?.text = if (result == null) getString(R.string.lock_calc_error)
+                calcDisplay?.text = if (result == null) getString(R.string.lock_calc_error)
                 else format(result)
             }
             else -> {
                 expression += key
-                display?.text = expression
+                calcDisplay?.text = expression
             }
         }
     }

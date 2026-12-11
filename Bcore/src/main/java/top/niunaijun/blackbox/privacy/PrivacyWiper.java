@@ -4,9 +4,12 @@ import android.os.Process;
 import android.util.Log;
 
 import java.io.File;
+import java.io.FileInputStream;
 
+import top.niunaijun.blackbox.BlackBoxCore;
 import top.niunaijun.blackbox.core.env.BEnvironment;
 import top.niunaijun.blackbox.utils.FileUtils;
+import android.text.TextUtils;
 
 /** Data destruction helpers used by ephemeral apps and the duress password. */
 public final class PrivacyWiper {
@@ -50,8 +53,58 @@ public final class PrivacyWiper {
         }
     }
 
+    /** Kills every virtual app process (host_pkg:pN) before the virtual root is destroyed. */
+    public static void killSandboxProcesses() {
+        try {
+            String host = BlackBoxCore.getHostPkg();
+            File[] processes = new File("/proc").listFiles();
+            if (processes == null) return;
+            for (File process : processes) {
+                if (process == null || !process.isDirectory()) continue;
+                String name = process.getName();
+                if (!TextUtils.isDigitsOnly(name)) continue;
+                int pid;
+                try {
+                    pid = Integer.parseInt(name);
+                } catch (Throwable t) {
+                    continue;
+                }
+                if (pid == Process.myPid()) continue;
+                String cmdline = readCmdline(process);
+                if (cmdline != null && cmdline.startsWith(host + ":p")) {
+                    Process.killProcess(pid);
+                }
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "killSandboxProcesses failed: " + t.getMessage());
+        }
+    }
+
+    private static String readCmdline(File processDir) {
+        FileInputStream in = null;
+        try {
+            in = new FileInputStream(new File(processDir, "cmdline"));
+            byte[] buffer = new byte[256];
+            int read = in.read(buffer);
+            if (read <= 0) return null;
+            int end = 0;
+            while (end < read && buffer[end] != 0) end++;
+            return new String(buffer, 0, end, "UTF-8");
+        } catch (Throwable t) {
+            return null;
+        } finally {
+            if (in != null) {
+                try {
+                    in.close();
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+    }
+
     /** Duress / factory reset: destroys every virtual app, space and stored key material. */
     public static void wipeEverything() {
+        killSandboxProcesses();
         try {
             FileUtils.deleteDir(BEnvironment.getVirtualRoot());
             FileUtils.deleteDir(BEnvironment.getExternalVirtualRoot());
@@ -62,5 +115,6 @@ public final class PrivacyWiper {
             BEnvironment.load();
         } catch (Throwable ignored) {
         }
+        killSandboxProcesses();
     }
 }

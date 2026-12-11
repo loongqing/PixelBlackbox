@@ -230,6 +230,7 @@ class LockSettingsFragment : PreferenceFragmentCompat() {
                 .setMessage(R.string.lock_duress_warning)
                 .setNeutralButton(R.string.lock_duress_remove) { _, _ ->
                     AppLockManager.setDuress(context, null)
+                    AppLockManager.setNumericDuress(context, false)
                     refresh()
                 }
                 .setNegativeButton(android.R.string.cancel, null)
@@ -254,7 +255,15 @@ class LockSettingsFragment : PreferenceFragmentCompat() {
                                 toast(R.string.lock_password_mismatch)
                                 return@setOnClickListener
                             }
+                            if (AppLockManager.disguise(context)
+                                    == AppLockManager.DISGUISE_CALCULATOR
+                                    && !password.all { it.isDigit() }) {
+                                toast(R.string.lock_disguise_numeric_required)
+                                return@setOnClickListener
+                            }
                             AppLockManager.setDuress(context, password)
+                            AppLockManager.setNumericDuress(context,
+                                    password.all { it.isDigit() })
                             dialog.dismiss()
                             refresh()
                         }
@@ -275,7 +284,9 @@ class LockSettingsFragment : PreferenceFragmentCompat() {
                 .setTitle(R.string.lock_disguise)
                 .setSingleChoiceItems(labels, AppLockManager.disguise(context)) { dialog, which ->
                     if (which == AppLockManager.DISGUISE_CALCULATOR
-                            && !AppLockManager.isNumericPassword(context)) {
+                            && (!AppLockManager.isNumericPassword(context)
+                            || (AppLockManager.hasDuress(context)
+                            && !AppLockManager.isNumericDuress(context)))) {
                         toast(R.string.lock_disguise_numeric_required)
                     } else {
                         AppLockManager.setDisguise(context, which)

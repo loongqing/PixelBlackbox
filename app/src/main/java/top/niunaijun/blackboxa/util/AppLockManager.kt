@@ -114,6 +114,13 @@ object AppLockManager {
         prefs(context).edit().putBoolean("numeric_password", numeric).apply()
     }
 
+    fun isNumericDuress(context: Context): Boolean =
+            prefs(context).getBoolean("numeric_duress", false)
+
+    fun setNumericDuress(context: Context, numeric: Boolean) {
+        prefs(context).edit().putBoolean("numeric_duress", numeric).apply()
+    }
+
     fun setDisguise(context: Context, mode: Int) {
         prefs(context).edit().putInt(KEY_DISGUISE, mode).apply()
         applyAlias(context, mode)

@@ -693,7 +693,17 @@ public class BPackageManager extends BlackManager<IBPackageManagerService> {
 
     public List<InstalledPackage> getInstalledPackagesAsUser(int userId) {
         try {
-            return getService().getInstalledPackagesAsUser(userId);
+            List<InstalledPackage> packages = getService().getInstalledPackagesAsUser(userId);
+            if (!shouldFilterPackages() || packages == null) return packages;
+            List<InstalledPackage> result = new ArrayList<>(packages.size());
+            for (InstalledPackage info : packages) {
+                if (info != null
+                        && !top.niunaijun.blackbox.privacy.PrivacyRuntime
+                        .shouldHidePackage(info.packageName)) {
+                    result.add(info);
+                }
+            }
+            return result;
         } catch (RemoteException e) {
             e.printStackTrace();
         }
@@ -702,7 +712,20 @@ public class BPackageManager extends BlackManager<IBPackageManagerService> {
 
     public String[] getPackagesForUid(int uid) {
         try {
-            return getService().getPackagesForUid(uid, BActivityThread.getUserId());
+            String[] packages = getService().getPackagesForUid(uid, BActivityThread.getUserId());
+            if (!shouldFilterPackages() || packages == null) return packages;
+            List<String> result = new ArrayList<>(packages.length);
+            for (String packageName : packages) {
+                if (!top.niunaijun.blackbox.privacy.PrivacyRuntime
+                        .shouldHidePackage(packageName)) {
+                    result.add(packageName);
+                }
+            }
+            if (result.isEmpty()) {
+                String self = top.niunaijun.blackbox.privacy.PrivacyRuntime.packageName();
+                if (self != null && !self.isEmpty()) result.add(self);
+            }
+            return result.toArray(new String[0]);
         } catch (RemoteException e) {
             e.printStackTrace();
         }

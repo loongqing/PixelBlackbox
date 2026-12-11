@@ -166,7 +166,6 @@ class LockActivity : AppCompatActivity() {
             }
             "=" -> {
                 if (expression.isEmpty()) return
-                if (expression == "0") return
                 // Password first: the calculation result must never reveal it.
                 if (AppLockManager.isDuress(this, expression)) {
                     runDuress()

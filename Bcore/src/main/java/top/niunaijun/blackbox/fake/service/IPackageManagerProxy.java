@@ -97,9 +97,14 @@ public class IPackageManagerProxy extends BinderInvocationStub {
             int flags = MethodParameterUtils.toInt(args[2]);
             ResolveInfo resolveInfo = BlackBoxCore.getBPackageManager().resolveIntent(intent, resolvedType, flags, BlackBoxCore.getUserId());
             if (resolveInfo != null) {
-                return resolveInfo;
+                if (!isHidden(resolveInfo)) return resolveInfo;
+                return null;
             }
-            return method.invoke(who, args);
+            Object fallback = method.invoke(who, args);
+            if (fallback instanceof ResolveInfo && isHidden((ResolveInfo) fallback)) {
+                return null;
+            }
+            return fallback;
         }
     }
 
@@ -112,9 +117,30 @@ public class IPackageManagerProxy extends BinderInvocationStub {
             int flags = MethodParameterUtils.toInt(args[2]);
             ResolveInfo resolveInfo = BlackBoxCore.getBPackageManager().resolveService(intent, flags, resolvedType, BlackBoxCore.getUserId());
             if (resolveInfo != null) {
-                return resolveInfo;
+                if (!isHidden(resolveInfo)) return resolveInfo;
+                return null;
             }
-            return method.invoke(who, args);
+            Object fallback = method.invoke(who, args);
+            if (fallback instanceof ResolveInfo && isHidden((ResolveInfo) fallback)) {
+                return null;
+            }
+            return fallback;
+        }
+    }
+
+    private static boolean isHidden(ResolveInfo info) {
+        try {
+            if (!top.niunaijun.blackbox.privacy.PrivacyRuntime.isActive()
+                    || !top.niunaijun.blackbox.privacy.PrivacyRuntime.policy().appListHidden) {
+                return false;
+            }
+            String pkg = null;
+            if (info.activityInfo != null) pkg = info.activityInfo.packageName;
+            if (pkg == null && info.serviceInfo != null) pkg = info.serviceInfo.packageName;
+            if (pkg == null) pkg = info.resolvePackageName;
+            return top.niunaijun.blackbox.privacy.PrivacyRuntime.shouldHidePackage(pkg);
+        } catch (Throwable t) {
+            return false;
         }
     }
 

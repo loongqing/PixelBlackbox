@@ -26,6 +26,17 @@ This enhanced edition includes bug fixes, stability improvements, and Android 14
     follows the system Monet/dynamic palette; older devices use the teal fallback palette from the
     app icon.
 
+## Privacy Sandbox
+
+`develop` adds per-app GrapheneOS-style privacy controls (storage scopes, contact scopes,
+virtual clipboard, disguised permissions, per-app fingerprint, network toggle/proxy/tracker
+blocking, app list hiding, intent isolation, duress wipe, ephemeral apps, FLAG_SECURE and an
+app lock with calculator/calendar disguise). See [PRIVACY.md](PRIVACY.md) for the full feature
+matrix and the documented limitations.
+
+Open it from **App manager -> long-press an app -> Privacy sandbox**; the lock/disguise settings
+are in **Settings -> App lock & disguise**.
+
 ## Launcher Home
 
 Opening the app now shows a Pixel-inspired launcher for the BlackBox sandbox, and the PixelBox

@@ -1,3 +1,4 @@
+#include <jni.h>
 #include <sys/system_properties.h>
 #include <cstring>
 #include <cstdlib>

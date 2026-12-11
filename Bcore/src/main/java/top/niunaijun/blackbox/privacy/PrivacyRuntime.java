@@ -143,9 +143,12 @@ public final class PrivacyRuntime {
         if (config.visiblePackages.contains(packageName)) return false;
         // Basic framework components stay visible so the app can still run.
         if (packageName.startsWith("com.android.") || packageName.startsWith("android")
-                || packageName.startsWith("com.google.android.webview")
-                || packageName.equals(BlackBoxCore.getHostPkg())) {
+                || packageName.startsWith("com.google.android.webview")) {
             return false;
+        }
+        try {
+            if (packageName.equals(BlackBoxCore.getHostPkg())) return false;
+        } catch (Throwable ignored) {
         }
         return true;
     }

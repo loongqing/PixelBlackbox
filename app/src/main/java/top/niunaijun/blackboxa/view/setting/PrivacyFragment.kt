@@ -801,7 +801,7 @@ class PrivacyFragment : PreferenceFragmentCompat() {
             setOnPreferenceChangeListener { preference, newValue ->
                 val value = newValue as? Boolean ?: return@setOnPreferenceChangeListener false
                 onChanged(value)
-                preference.isChecked = value
+                isChecked = value
                 true
             }
         }

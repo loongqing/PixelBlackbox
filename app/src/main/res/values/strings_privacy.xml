@@ -14,7 +14,7 @@
     <string name="privacy_storage_pick_file">Pick files</string>
     <string name="privacy_storage_clear">Remove all mappings</string>
     <string name="privacy_storage_clear_ok">Mappings removed</string>
-    <string name="privacy_mapping_ok">Mapped %1$s</string>
+    <string name="privacy_mapping_ok">Mapped %1$d</string>
     <string name="privacy_mapping_failed">Could not map this file</string>
 
     <string name="privacy_contacts">Contact scopes</string>

@@ -1,40 +1,25 @@
 package top.niunaijun.blackboxa.view.base
 
-import android.view.KeyEvent
-import com.roger.catloadinglibrary.CatLoadingView
-import top.niunaijun.blackboxa.R
-
-
 abstract class LoadingActivity : BaseActivity() {
 
-    private lateinit var loadingView: CatLoadingView
+    private lateinit var loadingView: MaterialLoadingDialog
 
 
     fun showLoading() {
         if (!this::loadingView.isInitialized) {
-            loadingView = CatLoadingView()
+            loadingView = MaterialLoadingDialog()
         }
 
         if (!loadingView.isAdded) {
-            // CatLoadingView expects a color *resource* here (it calls ContextCompat.getColor
-            // internally), so do not pass a resolved color value.
-            loadingView.setBackgroundColor(R.color.primary)
-            loadingView.show(supportFragmentManager, "")
+            loadingView.show(supportFragmentManager, "material-loading")
             supportFragmentManager.executePendingTransactions()
-            loadingView.setClickCancelAble(false)
-            loadingView.dialog?.setOnKeyListener { _, keyCode, _ ->
-                if (keyCode == KeyEvent.KEYCODE_BACK || keyCode == KeyEvent.KEYCODE_ESCAPE) {
-                    return@setOnKeyListener true
-                }
-                false
-            }
         }
     }
 
 
     fun hideLoading() {
         if (this::loadingView.isInitialized) {
-            loadingView.dismiss()
+            loadingView.dismissAllowingStateLoss()
         }
     }
 }

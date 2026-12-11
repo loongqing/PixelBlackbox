@@ -41,10 +41,21 @@ class LaunchLoadingActivity : AppCompatActivity() {
         private const val TIMEOUT_MS = 20_000L
 
         fun start(context: Context, app: LauncherApp, icon: Bitmap?) {
+            start(context, app.packageName, app.userId, app.label, icon)
+        }
+
+        /** Used by the app manager, which has a package/label/icon but no [LauncherApp]. */
+        fun start(
+                context: Context,
+                packageName: String,
+                userId: Int,
+                label: String,
+                icon: Bitmap?
+        ) {
             val intent = Intent(context, LaunchLoadingActivity::class.java).apply {
-                putExtra(EXTRA_PACKAGE, app.packageName)
-                putExtra(EXTRA_USER, app.userId)
-                putExtra(EXTRA_LABEL, app.label)
+                putExtra(EXTRA_PACKAGE, packageName)
+                putExtra(EXTRA_USER, userId)
+                putExtra(EXTRA_LABEL, label)
                 if (icon != null) putExtra(EXTRA_ICON, icon)
             }
             context.startActivity(intent)

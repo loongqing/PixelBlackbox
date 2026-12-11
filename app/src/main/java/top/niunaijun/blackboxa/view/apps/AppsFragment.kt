@@ -1,6 +1,9 @@
 package top.niunaijun.blackboxa.view.apps
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Point
+import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.text.TextUtils
 import android.util.Log
@@ -27,6 +30,7 @@ import top.niunaijun.blackboxa.util.inflate
 import top.niunaijun.blackboxa.util.MemoryManager
 import top.niunaijun.blackboxa.util.toast
 import top.niunaijun.blackboxa.view.base.LoadingActivity
+import top.niunaijun.blackboxa.view.launcher.LaunchLoadingActivity
 import top.niunaijun.blackboxa.view.main.MainActivity
 import java.util.*
 import kotlin.math.abs
@@ -147,11 +151,19 @@ class AppsFragment : Fragment() {
 
             mAdapter.setItemClickListener { _, data, _ ->
                 try {
-                    showLoading()
-                    viewModel.launchApk(data.packageName, userID)
+                    // Use the same Material 3 loading page as the launcher instead of the old
+                    // cat dialog. It also launches from a foreground activity, which keeps the
+                    // sandbox start reliable on newer Android versions.
+                    LaunchLoadingActivity.start(
+                            requireContext(),
+                            data.packageName,
+                            userID,
+                            data.name,
+                            appIconBitmap(data.icon)
+                    )
                 } catch (e: Exception) {
-                    Log.e(TAG, "Error launching app: ${e.message}")
-                    hideLoading()
+                    Log.e(TAG, "Error opening loading page: ${e.message}")
+                    requireContext().toast(R.string.start_fail)
                 }
             }
 
@@ -377,6 +389,21 @@ class AppsFragment : Fragment() {
         }
     }
     
+    private fun appIconBitmap(drawable: Drawable?): Bitmap? {
+        if (drawable == null) return null
+        return try {
+            val size = (72 * resources.displayMetrics.density).toInt().coerceAtLeast(1)
+            val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+            val copy = drawable.constantState?.newDrawable(resources)?.mutate() ?: drawable
+            copy.setBounds(0, 0, size, size)
+            copy.draw(Canvas(bitmap))
+            bitmap
+        } catch (t: Throwable) {
+            Log.w(TAG, "Unable to render app icon: ${t.message}")
+            null
+        }
+    }
+
     private fun initData() {
         try {
             viewBinding.stateView.showLoading()

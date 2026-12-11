@@ -88,6 +88,7 @@ class LauncherActivity : AppCompatActivity() {
     private var drawerOpen = false
     private var lastLoadedAt = 0L
     private var showUserBadges = false
+    private var homeEntrancePlayed = false
 
     private val clockHandler = Handler(Looper.getMainLooper())
 
@@ -99,19 +100,8 @@ class LauncherActivity : AppCompatActivity() {
     }
 
     private val wallpaperPicker =
-            registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-                if (uri != null) {
-                    lifecycleScope.launch {
-                        val saved = withContext(Dispatchers.IO) {
-                            LauncherWallpaperStore.saveFromUri(this@LauncherActivity, uri)
-                        }
-                        if (saved) {
-                            wallpaperView.reloadWallpaper()
-                        } else {
-                            toast(getString(R.string.launcher_wallpaper_apply_failed))
-                        }
-                    }
-                }
+            registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+                wallpaperView.postDelayed({ wallpaperView.reloadWallpaper() }, 300L)
             }
 
     private val homeGestureDetector by lazy {
@@ -153,6 +143,7 @@ class LauncherActivity : AppCompatActivity() {
         setUpHome()
         applyWindowInsets()
         updateClock()
+        animateLauncherChrome()
         updateTaskDescription()
     }
 
@@ -200,6 +191,29 @@ class LauncherActivity : AppCompatActivity() {
         // A launcher must not close on back while it is the home app.
         if (isCurrentDefaultHome()) return
         super.onBackPressed()
+    }
+
+    private fun animateLauncherChrome() {
+        clockWidget.alpha = 0f
+        clockWidget.translationY = -dp(8).toFloat()
+        searchPill.alpha = 0f
+        searchPill.translationY = dp(12).toFloat()
+
+        window.decorView.post {
+            clockWidget.animate()
+                    .alpha(1f)
+                    .translationY(0f)
+                    .setDuration(360L)
+                    .setInterpolator(DecelerateInterpolator())
+                    .start()
+            searchPill.animate()
+                    .alpha(1f)
+                    .translationY(0f)
+                    .setStartDelay(80L)
+                    .setDuration(300L)
+                    .setInterpolator(DecelerateInterpolator())
+                    .start()
+        }
     }
 
     // ---------------------------------------------------------------------------------------
@@ -347,6 +361,7 @@ class LauncherActivity : AppCompatActivity() {
 
         buildHomeGrid()
         buildDock(result.dock)
+        homeEntrancePlayed = true
         drawerAdapter.showUserBadges = showUserBadges
         drawerAdapter.submit(sandboxApps, drawerSearch.text?.toString().orEmpty())
         updateEmptyState()
@@ -393,6 +408,17 @@ class LauncherActivity : AppCompatActivity() {
                         showAppMenu(app)
                         true
                     }
+                    if (!homeEntrancePlayed) {
+                        item.alpha = 0f
+                        item.translationY = dp(10).toFloat()
+                        item.animate()
+                                .alpha(1f)
+                                .translationY(0f)
+                                .setStartDelay((index * 26).toLong())
+                                .setDuration(220L)
+                                .setInterpolator(DecelerateInterpolator())
+                                .start()
+                    }
                     cell.addView(
                             item,
                             FrameLayout.LayoutParams(
@@ -414,6 +440,17 @@ class LauncherActivity : AppCompatActivity() {
             return
         }
         dockContainer.visibility = View.VISIBLE
+        if (!homeEntrancePlayed) {
+            dockContainer.alpha = 0f
+            dockContainer.translationY = dp(10).toFloat()
+            dockContainer.animate()
+                    .alpha(1f)
+                    .translationY(0f)
+                    .setStartDelay(160L)
+                    .setDuration(260L)
+                    .setInterpolator(DecelerateInterpolator())
+                    .start()
+        }
         val inflater = LayoutInflater.from(this)
         val iconSize = dp(56)
         for (app in dockApps) {
@@ -616,11 +653,9 @@ class LauncherActivity : AppCompatActivity() {
 
     private fun changeWallpaper() {
         try {
-            // Pick an image and copy it into the launcher's own storage. This deliberately does
-            // not use ACTION_SET_WALLPAPER: the in-app wallpaper must not touch the system one.
-            wallpaperPicker.launch("image/*")
+            wallpaperPicker.launch(Intent(Intent.ACTION_SET_WALLPAPER))
         } catch (t: Throwable) {
-            Log.w(TAG, "No image picker: ${t.message}")
+            Log.w(TAG, "No wallpaper picker: ${t.message}")
             toast(getString(R.string.launcher_wallpaper_failed))
         }
     }

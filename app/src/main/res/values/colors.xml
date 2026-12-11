@@ -1,16 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primary">#3F3F3F</color>
-    <color name="primary_dark">#3F3F3F</color>
-    <color name="primary_light">#3F3F3F</color>
-    <color name="accent">#ffffff</color>
-    <color name="primary_text">#212121</color>
-    <color name="secondary_text">#757575</color>
+    <!-- Material 3 palette (seeded from the PixelBox icon teal). Android 12+ replaces these
+         values with Monet/dynamic colors; older devices use this fallback palette. -->
+    <color name="md_primary">#FF006874</color>
+    <color name="md_on_primary">#FFFFFFFF</color>
+    <color name="md_primary_container">#FF9EEFFD</color>
+    <color name="md_on_primary_container">#FF001F24</color>
+    <color name="md_secondary">#FF4A6267</color>
+    <color name="md_on_secondary">#FFFFFFFF</color>
+    <color name="md_secondary_container">#FFCDE7EC</color>
+    <color name="md_on_secondary_container">#FF051F23</color>
+    <color name="md_tertiary">#FF8C4A60</color>
+    <color name="md_on_tertiary">#FFFFFFFF</color>
+    <color name="md_tertiary_container">#FFFFD9E2</color>
+    <color name="md_on_tertiary_container">#FF3A071D</color>
+    <color name="md_error">#FFBA1A1A</color>
+    <color name="md_on_error">#FFFFFFFF</color>
+    <color name="md_error_container">#FFFFDAD6</color>
+    <color name="md_on_error_container">#FF410002</color>
+    <color name="md_surface">#FFF5FAFB</color>
+    <color name="md_on_surface">#FF171D1E</color>
+    <color name="md_surface_variant">#FFDAE4E7</color>
+    <color name="md_on_surface_variant">#FF3F484A</color>
+    <color name="md_outline">#FF6F797B</color>
+    <color name="md_outline_variant">#FFBEC8CA</color>
+    <color name="md_surface_container_lowest">#FFFFFFFF</color>
+    <color name="md_surface_container_low">#FFEFF4F5</color>
+    <color name="md_surface_container">#FFE9EFF0</color>
+    <color name="md_surface_container_high">#FFE3E9EA</color>
+    <color name="md_surface_container_highest">#FFDDE4E5</color>
+    <color name="md_inverse_surface">#FF2B3133</color>
+    <color name="md_inverse_on_surface">#FFECF1F2</color>
+    <color name="md_inverse_primary">#FF82D3E0</color>
+
+    <!-- Legacy names kept for existing screens. -->
+    <color name="primary">#FF006874</color>
+    <color name="primary_dark">#FF004F58</color>
+    <color name="primary_light">#FF4A6267</color>
+    <color name="accent">#FF8C4A60</color>
+    <color name="primary_text">#FF171D1E</color>
+    <color name="secondary_text">#FF3F484A</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Launcher sits on top of the wallpaper, so its labels stay white. Accent surfaces use
+         Material 3 theme attributes. -->
     <color name="launcher_text_primary">#FFFFFFFF</color>
     <color name="launcher_text_secondary">#B8FFFFFF</color>
-    <color name="launcher_surface">#1FFFFFFF</color>
-    <color name="launcher_ripple">#33FFFFFF</color>
-    <color name="launcher_loading_bg">#FF101114</color>
-    <color name="launcher_background">#FF0B1020</color>
+
+    <!-- App icon / splash background. -->
+    <color name="ic_launcher_background">#FF004F58</color>
 </resources>

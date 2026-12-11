@@ -19,6 +19,9 @@ This enhanced edition includes bug fixes, stability improvements, and Android 14
 *   **Device Spoofing**: Modify device information for virtual apps.
 *   **Fake Location**: Spoof GPS coordinates.
 *   **Pixel-Style Sandbox Launcher**: The app opens into a Pixel-like home screen for the apps installed in the sandbox (clock widget, app grid, search pill, dock and an app drawer); the settings screen is a normal app icon on it.
+*   **Material 3 + Monet**: The UI uses Material 3 color roles and components. On Android 12+ it
+    follows the system Monet/dynamic palette; older devices use the teal fallback palette from the
+    app icon.
 
 ## Launcher Home
 
@@ -46,12 +49,10 @@ settings screen is a regular app icon on the home screen.
     name) and can still be reordered by dragging. The toolbar overflow menu was removed; fake
     location, the source link and the Telegram group now live in the settings screen. The app
     manager toolbar has a back arrow (and system back works as usual) to return to the launcher.
-*   **Starting feedback**: tapping an app opens a dedicated loading page (icon, "Starting <app>",
-    spinner and a cancel button) that stays in front until the sandbox app takes over, so no empty
-    home screen is visible. The BlackBox launch screen also draws its icon, name and progress
-    indicator immediately instead of a blank white window. Its layout is named
-    `activity_launch_splash.xml`: a same-named layout in the host app would replace it during
-    resource merging and the launch screen would show a blank launcher instead.
+*   **Starting feedback**: tapping an app opens one dedicated Material 3 loading page (icon,
+    "Starting <app>", progress indicator and a text cancel button) that stays in front until the
+    sandbox app takes over. Bcore's own launch screen is disabled in `BlackBoxLoader`
+    (`isEnableLauncherActivity() = false`) so the user no longer sees two loading pages in a row.
 *   **Returning to the launcher**: sandbox apps run in their own tasks and appear in the system
     recents (labelled `[B0]AppName`), and the launcher itself is no longer excluded from recents.
     While a sandbox app runs, a low priority "Back to launcher" notification is available as a
@@ -63,12 +64,11 @@ settings screen is a regular app icon on the home screen.
 *   **Home app (optional)**: the launcher declares the `HOME` category, so it can be picked as the
     device home app. It is not forced; the system chooser decides.
 *   Sandbox icons come from the BlackBox package manager, are masked to rounded squares, load off
-    the main thread and are cached with a byte cap.
-*   **Wallpaper isolation**: on first launch the system wallpaper is copied once into app-private
-    storage (`files/launcher/wallpaper.jpg`) and the launcher draws that copy with a gradient
-    fallback and readability scrim. Later system wallpaper changes do not affect the launcher;
-    the launcher wallpaper picker imports an image into the same private file and never writes to
-    the system wallpaper.
+    the main thread and are cached with a byte cap. The system wallpaper is rendered behind the UI
+    with a gradient fallback and readability scrim.
+*   **Motion**: home icons and the dock stagger in on first load, the clock/search pill fade in,
+    icons use a press-scale state animator, and activity changes use short Material page
+    transitions. The app manager fades/raises its content and applies a subtle page transformer.
 *   The home layout is stored in `blackbox_launcher_v2` preferences once you edit it.
 
 ### Files
@@ -77,14 +77,16 @@ settings screen is a regular app icon on the home screen.
     drawer, gestures, insets, sandbox launching and menus.
 *   `SandboxAppRepository.kt`, `LauncherApp.kt`, `LauncherPrefs.kt`, `LauncherUserBadge.kt` -
     sandbox app listing across spaces, the app model, layout persistence and the space badges.
-*   `AppIconLoader.kt`, `LaunchLoadingActivity.kt`, `LauncherWallpaperView.kt`,
-    `LauncherWallpaperStore.kt`, `DrawerAdapter.kt` - icon masking/caching, the launch loading
-    page, the app-private wallpaper (first-launch import and in-app picker) and drawer list.
+*   `AppIconLoader.kt`, `LaunchLoadingActivity.kt`, `LauncherWallpaperView.kt`, `DrawerAdapter.kt` -
+    icon masking/caching, the launch loading page, wallpaper backdrop and drawer list.
 *   `app/src/main/res/layout/activity_launcher.xml`, `activity_launch_loading.xml` and the
     `item_*_app.xml` layouts, `bg_launcher_*.xml` / `bg_user_badge.xml` / `ic_launcher_search.xml`
     drawables, launcher colors, strings (en / zh-rCN / zh-rTW) and the launcher themes.
-*   Launcher icon: adaptive icon (`mipmap-anydpi-v26` / `-v33` with a monochrome layer) plus
-    regenerated legacy PNGs - a dark blue gradient tile with a 2x2 app grid.
+*   Launcher icon: the PixelBox isometric box with a 3x3 pixel lid and a floating pixel, on the
+    teal `#004F58` tile. Adaptive icon (`mipmap-anydpi-v26` / `-v33` with a monochrome silhouette)
+    plus regenerated legacy PNGs for every density and round variants.
+*   Material 3 resources: `values/themes.xml`, `values/colors.xml`, `values-night/colors.xml`,
+    `res/anim/` and `res/animator/`; dynamic color is enabled in `App.kt`.
 *   `app/src/main/res/xml/setting.xml`, `SettingFragment.kt` - "App manager" entry.
 *   `app/src/main/AndroidManifest.xml` - `LauncherActivity` is the `MAIN`/`LAUNCHER` (and `HOME`)
     entry; `WelcomeActivity` is not exported and has no launcher filter.

@@ -21,10 +21,10 @@ import top.niunaijun.blackboxa.R
 /**
  * Full screen loading page shown while the sandbox starts an app.
  *
- * It is deliberately a separate activity: the launcher window is covered until the sandbox app
- * (or the BlackBox launch screen) takes over, so there is no moment where an empty home screen is
- * visible. The page closes itself when it loses focus, i.e. as soon as another activity is on top,
- * and also gives up after a timeout so a failed launch cannot block the launcher.
+ * It is deliberately a separate activity: it covers the launcher until the sandbox app is in
+ * front, so no empty home screen is visible. Bcore's own launch screen is disabled, so this is the
+ * only loading page. It closes itself when it loses focus, i.e. as soon as another activity is on
+ * top, and also gives up after a timeout so a failed launch cannot block the launcher.
  */
 class LaunchLoadingActivity : AppCompatActivity() {
 
@@ -58,9 +58,9 @@ class LaunchLoadingActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_launch_loading)
 
+        val labelView = findViewById<TextView>(R.id.loadingLabel)
         val label = intent.getStringExtra(EXTRA_LABEL).orEmpty()
-        findViewById<TextView>(R.id.loadingLabel).text =
-                getString(R.string.launcher_loading, label)
+        labelView.text = getString(R.string.launcher_loading, label)
 
         val icon = readIcon()
         val iconView = findViewById<ImageView>(R.id.loadingIcon)
@@ -68,13 +68,72 @@ class LaunchLoadingActivity : AppCompatActivity() {
             iconView.setImageBitmap(icon)
         } else {
             iconView.visibility = View.GONE
+            (iconView.parent as? View)?.visibility = View.GONE
         }
 
-        findViewById<TextView>(R.id.cancelButton).setOnClickListener {
+        val cancelButton = findViewById<TextView>(R.id.cancelButton)
+        cancelButton.setOnClickListener {
             cancelled = true
             finish()
         }
+
+        animateContent(
+                findViewById<View>(R.id.loadingRoot),
+                iconView.parent as? View,
+                labelView,
+                findViewById<View>(R.id.loadingSpinner),
+                cancelButton
+        )
     }
+
+    private fun animateContent(
+            root: View,
+            iconCard: View?,
+            label: View,
+            spinner: View,
+            cancel: View
+    ) {
+        iconCard?.apply {
+            alpha = 0f
+            scaleX = 0.8f
+            scaleY = 0.8f
+        }
+        label.apply {
+            alpha = 0f
+            translationY = dp(12)
+        }
+        spinner.alpha = 0f
+        cancel.alpha = 0f
+
+        root.post {
+            iconCard?.animate()
+                    ?.alpha(1f)
+                    ?.scaleX(1f)
+                    ?.scaleY(1f)
+                    ?.setDuration(320L)
+                    ?.setInterpolator(android.view.animation.OvershootInterpolator(0.7f))
+                    ?.start()
+            label.animate()
+                    .alpha(1f)
+                    .translationY(0f)
+                    .setStartDelay(40L)
+                    .setDuration(260L)
+                    .setInterpolator(android.view.animation.DecelerateInterpolator())
+                    .start()
+            spinner.animate()
+                    .alpha(1f)
+                    .setStartDelay(140L)
+                    .setDuration(220L)
+                    .start()
+            cancel.animate()
+                    .alpha(1f)
+                    .setStartDelay(200L)
+                    .setDuration(220L)
+                    .start()
+        }
+    }
+
+    private fun dp(value: Int): Float = value * resources.displayMetrics.density
 
     @Suppress("DEPRECATION")
     private fun readIcon(): Bitmap? {

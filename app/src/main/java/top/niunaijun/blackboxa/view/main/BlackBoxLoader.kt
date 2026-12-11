@@ -271,6 +271,10 @@ class BlackBoxLoader {
                                     }
                                 }
 
+                                // The launcher shows its own LaunchLoadingActivity. Keeping the
+                                // Bcore launch screen too would show two loading pages in a row.
+                                override fun isEnableLauncherActivity(): Boolean = false
+
                                 override fun requestInstallPackage(
                                         file: File?,
                                         userId: Int

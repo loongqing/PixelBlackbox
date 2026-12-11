@@ -9,6 +9,7 @@ import android.util.Log
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.edit
 import androidx.viewpager2.widget.ViewPager2
+import kotlin.math.abs
 import com.afollestad.materialdialogs.MaterialDialog
 import com.afollestad.materialdialogs.input.input
 import top.niunaijun.blackbox.BlackBoxCore
@@ -60,6 +61,7 @@ class MainActivity : LoadingActivity() {
             initViewPager()
             initFab()
             initToolbarSubTitle()
+            animateContentIn()
 
             
             checkStoragePermission()
@@ -78,6 +80,44 @@ class MainActivity : LoadingActivity() {
             showErrorDialog("Failed to initialize app: ${e.message}")
         }
     }
+
+    private fun animateContentIn() {
+        val toolbar = viewBinding.toolbarLayout.toolbar
+        toolbar.alpha = 0f
+        toolbar.translationY = -dp(8).toFloat()
+        viewBinding.viewPager.alpha = 0f
+        viewBinding.viewPager.translationY = dp(12).toFloat()
+        viewBinding.dotsIndicator.alpha = 0f
+        viewBinding.fab.scaleX = 0f
+        viewBinding.fab.scaleY = 0f
+
+        toolbar.post {
+            toolbar.animate()
+                    .alpha(1f)
+                    .translationY(0f)
+                    .setDuration(260L)
+                    .start()
+            viewBinding.viewPager.animate()
+                    .alpha(1f)
+                    .translationY(0f)
+                    .setStartDelay(60L)
+                    .setDuration(280L)
+                    .start()
+            viewBinding.dotsIndicator.animate()
+                    .alpha(1f)
+                    .setStartDelay(120L)
+                    .setDuration(240L)
+                    .start()
+            viewBinding.fab.animate()
+                    .scaleX(1f)
+                    .scaleY(1f)
+                    .setStartDelay(160L)
+                    .setDuration(260L)
+                    .start()
+        }
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     private fun checkStoragePermission() {
         try {
@@ -291,6 +331,11 @@ class MainActivity : LoadingActivity() {
             mViewPagerAdapter = ViewPagerAdapter(this)
             mViewPagerAdapter.replaceData(fragmentList)
             viewBinding.viewPager.adapter = mViewPagerAdapter
+            viewBinding.viewPager.setPageTransformer { page, position ->
+                val distance = abs(position)
+                page.alpha = (1f - 0.28f * distance).coerceIn(0f, 1f)
+                page.scaleY = 1f - 0.05f * distance
+            }
             viewBinding.dotsIndicator.setViewPager2(viewBinding.viewPager)
             viewBinding.viewPager.registerOnPageChangeCallback(
                     object : ViewPager2.OnPageChangeCallback() {

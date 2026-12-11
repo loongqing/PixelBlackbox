@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="md_primary">#FF82D3E0</color>
+    <color name="md_on_primary">#FF00363D</color>
+    <color name="md_primary_container">#FF004F58</color>
+    <color name="md_on_primary_container">#FF9EEFFD</color>
+    <color name="md_secondary">#FFB1CBD0</color>
+    <color name="md_on_secondary">#FF1B3439</color>
+    <color name="md_secondary_container">#FF324B50</color>
+    <color name="md_on_secondary_container">#FFCDE7EC</color>
+    <color name="md_tertiary">#FFFFB1C8</color>
+    <color name="md_on_tertiary">#FF541D2F</color>
+    <color name="md_tertiary_container">#FF713348</color>
+    <color name="md_on_tertiary_container">#FFFFD9E2</color>
+    <color name="md_error">#FFFFB4AB</color>
+    <color name="md_on_error">#FF690005</color>
+    <color name="md_error_container">#FF93000A</color>
+    <color name="md_on_error_container">#FFFFDAD6</color>
+    <color name="md_surface">#FF0E1415</color>
+    <color name="md_on_surface">#FFDDE4E5</color>
+    <color name="md_surface_variant">#FF3F484A</color>
+    <color name="md_on_surface_variant">#FFBEC8CA</color>
+    <color name="md_outline">#FF889295</color>
+    <color name="md_outline_variant">#FF3F484A</color>
+    <color name="md_surface_container_lowest">#FF090F10</color>
+    <color name="md_surface_container_low">#FF171D1E</color>
+    <color name="md_surface_container">#FF1B2122</color>
+    <color name="md_surface_container_high">#FF252B2C</color>
+    <color name="md_surface_container_highest">#FF303637</color>
+    <color name="md_inverse_surface">#FFDDE4E5</color>
+    <color name="md_inverse_on_surface">#FF2B3133</color>
+    <color name="md_inverse_primary">#FF006874</color>
+
+    <color name="primary">#FF82D3E0</color>
+    <color name="primary_dark">#FF004F58</color>
+    <color name="primary_light">#FFB1CBD0</color>
+    <color name="accent">#FFFFB1C8</color>
+    <color name="primary_text">#FFDDE4E5</color>
+    <color name="secondary_text">#FFBEC8CA</color>
+</resources>

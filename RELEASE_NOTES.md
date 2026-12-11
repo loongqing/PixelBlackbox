@@ -1,5 +1,37 @@
 # Release Notes - NewBlackbox
 
+## Version: Material 3 + PixelBox (2026-12-11)
+
+### Improvements
+
+#### One Loading Page
+Starting a sandbox app used to show `LaunchLoadingActivity` and then Bcore's own launch screen.
+The Bcore launch screen is now disabled in `BlackBoxLoader` (`isEnableLauncherActivity() = false`),
+so the Material 3 loading page stays until the sandbox app is in front — no duplicate loading
+page and no blank home flash.
+
+#### Material 3, Monet And Motion
+- The app theme is now `Theme.Material3.DayNight.NoActionBar` with a teal Material 3 palette
+  (light and night resources).
+- `DynamicColors.applyToActivitiesIfAvailable()` enables Monet/dynamic color on Android 12+.
+- Launcher surfaces (search pill, drawer, ripples, space badges) use Material 3 color roles.
+- New loading page: Material card icon, circular progress indicator and text button, with an
+  entrance animation.
+- Launcher home icons/dock stagger in, chrome fades in, and icons use a press-scale state
+  animator. The app manager animates its toolbar/list/FAB and uses a subtle page transformer.
+- Short page transitions for activity changes.
+
+#### New PixelBox Icon
+Replaced the icon with the chosen PixelBox design: an isometric box whose lid is a 3×3 pixel grid,
+with one pixel floating above it, on a teal `#004F58` tile. It includes an adaptive icon, a
+monochrome silhouette for themed icons, a new splash mark and regenerated legacy PNGs.
+
+#### Wallpaper
+The app-private wallpaper copy and the in-app wallpaper picker were removed. The launcher again
+renders the system wallpaper behind the UI and the wallpaper menu opens the system wallpaper
+picker.
+
+
 ## Version: Launcher Follow-up (2026-12-11)
 
 ### Fixes
@@ -10,15 +42,6 @@ launcher home. Resource merging replaced it with the host layout, so after the l
 launch screen displayed an empty launcher (no icons, no clock). The core splash layout is now
 `activity_launch_splash.xml`, so it keeps showing the app icon, name and progress bar until the
 sandbox app takes over.
-
-#### In-App Wallpaper Is Isolated From The System Wallpaper
-On first launch the current system wallpaper is copied once into app-private storage
-(`files/launcher/wallpaper.jpg`). Afterwards the launcher only draws that copy: changing the
-device wallpaper no longer changes the launcher. The launcher's wallpaper menu now picks an image
-through the system document picker and imports it into the same private file instead of calling
-`ACTION_SET_WALLPAPER`, so it never changes the system wallpaper. The launcher window also starts
-with a solid background instead of a transparent one, so the system wallpaper cannot show through
-during startup.
 
 #### App Manager Back Button
 The app manager (`MainActivity`) toolbar now shows a back arrow that returns to the previous
@@ -31,8 +54,8 @@ screen/the launcher; system back behaviour is unchanged.
 
 #### Loading Page That Stays
 Tapping a launcher icon now starts `LaunchLoadingActivity`, a dedicated full-screen loading page
-(icon, "Starting <app>", spinner, cancel) that remains in front until the sandbox app or the
-BlackBox launch screen takes over. It closes itself when it loses focus and gives up after a
+(icon, "Starting <app>", spinner, cancel) that remains in front until the sandbox app takes
+over. It closes itself when it loses focus and gives up after a
 timeout, so the empty home screen can no longer flash between the tap and the app.
 
 #### App Manager Cleanup

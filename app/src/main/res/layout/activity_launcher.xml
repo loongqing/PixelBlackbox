@@ -107,9 +107,9 @@
             <ImageView
                 android:layout_width="20dp"
                 android:layout_height="20dp"
-                android:alpha="0.8"
                 android:contentDescription="@string/launcher_search"
-                android:src="@drawable/ic_launcher_search" />
+                android:src="@drawable/ic_launcher_search"
+                android:tint="?attr/colorOnPrimaryContainer" />
 
             <TextView
                 android:id="@+id/searchHint"
@@ -119,7 +119,7 @@
                 android:layout_weight="1"
                 android:maxLines="1"
                 android:text="@string/launcher_search_hint"
-                android:textColor="@color/launcher_text_secondary"
+                android:textColor="?attr/colorOnPrimaryContainer"
                 android:textSize="15sp" />
         </LinearLayout>
 
@@ -153,7 +153,7 @@
                 android:layout_marginStart="20dp"
                 android:layout_marginTop="14dp"
                 android:layout_marginEnd="20dp"
-                android:background="@drawable/bg_launcher_search"
+                android:background="@drawable/bg_launcher_drawer_search"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingStart="16dp"
@@ -162,9 +162,9 @@
                 <ImageView
                     android:layout_width="20dp"
                     android:layout_height="20dp"
-                    android:alpha="0.8"
                     android:contentDescription="@string/launcher_search"
-                    android:src="@drawable/ic_launcher_search" />
+                    android:src="@drawable/ic_launcher_search"
+                    android:tint="?attr/colorOnSurfaceVariant" />
 
                 <EditText
                     android:id="@+id/drawerSearch"
@@ -181,8 +181,8 @@
                     android:paddingBottom="4dp"
                     android:saveEnabled="false"
                     android:singleLine="true"
-                    android:textColor="@color/launcher_text_primary"
-                    android:textColorHint="@color/launcher_text_secondary"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textColorHint="?attr/colorOnSurfaceVariant"
                     android:textSize="15sp" />
             </LinearLayout>
 
@@ -196,7 +196,7 @@
                 android:paddingStart="36dp"
                 android:paddingEnd="36dp"
                 android:text="@string/launcher_no_apps"
-                android:textColor="@color/launcher_text_secondary"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="14sp"
                 android:visibility="gone" />
 

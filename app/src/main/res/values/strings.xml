@@ -4,6 +4,7 @@
     <string name="choose">Choose</string>
     <string name="choose_app">Choose App</string>
     <string name="installed_app">Installed App</string>
+    <string name="install_apk">Install APK</string>
     <string name="installed_module">Installed Module</string>
     <string name="empty_empty">Empty</string>
     <string name="filter">Filter</string>
@@ -82,8 +83,7 @@
     <string name="launcher_no_apps">No apps found</string>
     <string name="launcher_open_drawer">All apps</string>
     <string name="launcher_change_wallpaper">Wallpaper</string>
-    <string name="launcher_wallpaper_failed">No image picker available</string>
-    <string name="launcher_wallpaper_apply_failed">Unable to use this image as wallpaper</string>
+    <string name="launcher_wallpaper_failed">No wallpaper picker available</string>
     <string name="launcher_clock_label">Clock</string>
     <string name="launcher_open_settings">Open settings</string>
     <string name="launcher_app_manager">App manager</string>

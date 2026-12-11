@@ -4,6 +4,7 @@
     <string name="choose">手动选择</string>
     <string name="choose_app">选择应用</string>
     <string name="installed_app">已安装应用</string>
+    <string name="install_apk">安装 APK</string>
     <string name="installed_module">已安装模块</string>
     <string name="empty_empty">空空如也</string>
     <string name="filter">过滤</string>
@@ -78,8 +79,7 @@
     <string name="launcher_no_apps">没有找到应用</string>
     <string name="launcher_open_drawer">全部应用</string>
     <string name="launcher_change_wallpaper">更换壁纸</string>
-    <string name="launcher_wallpaper_failed">没有可用的图片选择器</string>
-    <string name="launcher_wallpaper_apply_failed">无法使用这张图片作为壁纸</string>
+    <string name="launcher_wallpaper_failed">没有可用的壁纸选择器</string>
     <string name="launcher_clock_label">时钟</string>
     <string name="launcher_open_settings">打开设置</string>
     <string name="launcher_app_manager">应用管理</string>

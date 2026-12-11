@@ -1,4 +1,5 @@
 <resources>
+    <string name="install_apk">安裝 APK</string>
     <string name="app_name">BlackBox</string>
     <string name="choose">手動選擇</string>
     <string name="choose_app">選擇應用程序</string>
@@ -77,8 +78,7 @@
     <string name="launcher_no_apps">找不到應用程式</string>
     <string name="launcher_open_drawer">全部應用程式</string>
     <string name="launcher_change_wallpaper">更換桌布</string>
-    <string name="launcher_wallpaper_failed">沒有可用的圖片選擇器</string>
-    <string name="launcher_wallpaper_apply_failed">無法使用這張圖片作為桌布</string>
+    <string name="launcher_wallpaper_failed">沒有可用的桌布選擇器</string>
     <string name="launcher_clock_label">時鐘</string>
     <string name="launcher_open_settings">開啟設定</string>
     <string name="launcher_app_manager">應用程式管理</string>

@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.Application
 import android.content.Context
 import android.util.Log
+import com.google.android.material.color.DynamicColors
 import top.niunaijun.blackbox.BlackBoxCore
 
 
@@ -65,6 +66,13 @@ class App : Application() {
     override fun onCreate() {
         try {
             super.onCreate()
+            try {
+                // Monet / dynamic color on Android 12+. Older devices use the Material 3 teal
+                // fallback palette declared in values/colors.xml.
+                DynamicColors.applyToActivitiesIfAvailable(this)
+            } catch (t: Throwable) {
+                Log.w("App", "Unable to apply dynamic colors: ${t.message}")
+            }
             AppManager.doOnCreate(mContext)
         } catch (e: Exception) {
             Log.e("App", "Error in onCreate: ${e.message}")

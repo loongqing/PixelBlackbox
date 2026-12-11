@@ -7,6 +7,7 @@ import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RadialGradient
 import android.graphics.Shader
+import android.graphics.drawable.Drawable
 import android.os.Handler
 import android.os.Looper
 import android.util.AttributeSet
@@ -17,10 +18,9 @@ import java.util.concurrent.Executors
 /**
  * Full screen wallpaper backdrop for the launcher.
  *
- * The launcher keeps its own wallpaper copy in [LauncherWallpaperStore]: the system wallpaper is
- * imported once on first launch and never read again, so the launcher wallpaper is independent
- * from the device wallpaper. A hand made gradient is used when no copy is available, and a subtle
- * vertical scrim keeps white launcher text readable on bright wallpapers.
+ * The system wallpaper is rendered into a screen sized bitmap on a background thread, with a
+ * hand made gradient used as fallback. A subtle vertical scrim keeps white launcher text readable
+ * on bright wallpapers.
  */
 class LauncherWallpaperView @JvmOverloads constructor(
         context: Context,
@@ -34,12 +34,10 @@ class LauncherWallpaperView @JvmOverloads constructor(
     private val scrimPaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
     private var wallpaper: Bitmap? = null
+    private var loading = false
 
     private var gradient: LinearGradient? = null
     private var glow: RadialGradient? = null
-
-    /** Incremented on every reload so an in-flight decode cannot replace a newer wallpaper. */
-    private var loadGeneration = 0
 
     private val executor = Executors.newSingleThreadExecutor { runnable ->
         Thread(runnable, "blackbox-wallpaper").apply { isDaemon = true }
@@ -106,19 +104,10 @@ class LauncherWallpaperView @JvmOverloads constructor(
         canvas.drawRect(0f, 0f, w, h, scrimPaint)
     }
 
-    override fun onDetachedFromWindow() {
-        loadGeneration++
-        wallpaper?.recycle()
-        wallpaper = null
-        super.onDetachedFromWindow()
-    }
-
     /**
-     * Re-reads the app-private wallpaper. Called after the user picks a new in-app wallpaper.
-     * This never talks to the system wallpaper.
+     * Re-reads the system wallpaper. Called after the user picks a new one.
      */
     fun reloadWallpaper() {
-        loadGeneration++
         wallpaper?.recycle()
         wallpaper = null
         invalidate()
@@ -126,33 +115,27 @@ class LauncherWallpaperView @JvmOverloads constructor(
     }
 
     private fun loadWallpaper(width: Int, height: Int) {
-        if (width <= 0 || height <= 0) return
-        val generation = ++loadGeneration
+        if (loading || width <= 0 || height <= 0) return
+        loading = true
         val appContext = context.applicationContext
         val targetWidth = width
         val targetHeight = height
 
         executor.execute {
-            LauncherWallpaperStore.ensureInitialized(appContext)
-            val source = LauncherWallpaperStore.loadWallpaper(appContext)
-            val bitmap = if (source != null) {
-                try {
-                    renderWallpaperBitmap(source, targetWidth, targetHeight)
-                } catch (t: Throwable) {
-                    Log.w(tag, "Unable to render the launcher wallpaper: ${t.message}")
-                    null
-                } finally {
-                    source.recycle()
+            var result: Bitmap? = null
+            try {
+                val manager = android.app.WallpaperManager.getInstance(appContext)
+                val drawable: Drawable? = manager.drawable
+                if (drawable != null) {
+                    result = renderWallpaper(drawable, targetWidth, targetHeight)
                 }
-            } else {
-                null
+            } catch (t: Throwable) {
+                Log.w(tag, "Unable to read system wallpaper: ${t.message}")
             }
 
+            val bitmap = result
             mainHandler.post {
-                if (generation != loadGeneration) {
-                    bitmap?.recycle()
-                    return@post
-                }
+                loading = false
                 if (bitmap != null && width > 0 && height > 0) {
                     val previous = wallpaper
                     wallpaper = bitmap
@@ -163,5 +146,26 @@ class LauncherWallpaperView @JvmOverloads constructor(
                 }
             }
         }
+    }
+
+    /** Draws the wallpaper center-cropped straight into a screen sized bitmap. */
+    private fun renderWallpaper(drawable: Drawable, width: Int, height: Int): Bitmap {
+        val sourceWidth = drawable.intrinsicWidth.takeIf { it > 0 } ?: width
+        val sourceHeight = drawable.intrinsicHeight.takeIf { it > 0 } ?: height
+
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val scale = kotlin.math.max(
+                width.toFloat() / sourceWidth,
+                height.toFloat() / sourceHeight
+        )
+        val drawnWidth = (sourceWidth * scale).toInt().coerceAtLeast(1)
+        val drawnHeight = (sourceHeight * scale).toInt().coerceAtLeast(1)
+        val left = (width - drawnWidth) / 2
+        val top = (height - drawnHeight) / 2
+
+        drawable.setBounds(left, top, left + drawnWidth, top + drawnHeight)
+        drawable.draw(canvas)
+        return bitmap
     }
 }

@@ -1,8 +1,6 @@
 package top.niunaijun.blackboxa.view.base
 
 import android.view.KeyEvent
-import androidx.core.content.ContextCompat
-import com.google.android.material.color.MaterialColors
 import com.roger.catloadinglibrary.CatLoadingView
 import top.niunaijun.blackboxa.R
 
@@ -18,17 +16,9 @@ abstract class LoadingActivity : BaseActivity() {
         }
 
         if (!loadingView.isAdded) {
-            val fallback = ContextCompat.getColor(this, R.color.primary)
-            val background = try {
-                MaterialColors.getColor(
-                        this,
-                        com.google.android.material.R.attr.colorPrimary,
-                        fallback
-                )
-            } catch (t: Throwable) {
-                fallback
-            }
-            loadingView.setBackgroundColor(background)
+            // CatLoadingView expects a color *resource* here (it calls ContextCompat.getColor
+            // internally), so do not pass a resolved color value.
+            loadingView.setBackgroundColor(R.color.primary)
             loadingView.show(supportFragmentManager, "")
             supportFragmentManager.executePendingTransactions()
             loadingView.setClickCancelAble(false)

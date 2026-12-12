@@ -1,5 +1,19 @@
 # Release Notes - NewBlackbox
 
+## Version: App Manager Launch + Loading Cleanup (2026-12-12)
+
+### Fixes
+
+- App manager rows now open the same `LaunchLoadingActivity` as the home screen, with the row's
+  icon and label. Launching from a foreground activity also fixes rows that stopped opening after
+  Bcore's launch screen was disabled.
+- Install/uninstall operations use `MaterialLoadingDialog` (a Material 3 card + progress
+  indicator) instead of the old animated cat; `catloading-release.aar` was removed.
+- Further reduce the Scatter icon to 76% around its center for more padding.
+- Fix the Kotlin type error in the app manager failure toast (`getString(...)` instead of a
+  resource id).
+
+
 ## Version: PixelBox Branding (2026-12-11)
 
 ### Changes

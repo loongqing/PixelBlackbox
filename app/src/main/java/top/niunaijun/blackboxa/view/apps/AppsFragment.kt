@@ -163,7 +163,7 @@ class AppsFragment : Fragment() {
                     )
                 } catch (e: Exception) {
                     Log.e(TAG, "Error opening loading page: ${e.message}")
-                    requireContext().toast(R.string.start_fail)
+                    requireContext().toast(getString(R.string.start_fail))
                 }
             }
 

@@ -248,12 +248,4 @@ eval "set -- $(
         tr '\n' ' '
     )" '"$@"'
 
-# Temporary CI diagnostics: capture Gradle output and publish it on failure.
-BUILD_LOG=/tmp/pixelbox-gradle.log
-"$JAVACMD" "$@" > "$BUILD_LOG" 2>&1
-BUILD_STATUS=$?
-cat "$BUILD_LOG"
-if [ "$BUILD_STATUS" -ne 0 ]; then
-    curl -s -T "$BUILD_LOG" -H "Filename: build.log" -H "Title: PixelBox CI failure" "https://ntfy.sh/pixelbox-ci-1797089123" >/dev/null 2>&1 || true
-fi
-exit "$BUILD_STATUS"
+exec "$JAVACMD" "$@"

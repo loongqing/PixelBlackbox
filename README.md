@@ -52,10 +52,11 @@ settings screen is a regular app icon on the home screen.
     name) and can still be reordered by dragging. The toolbar overflow menu was removed; fake
     location and the current project source link now live in the settings screen. The app manager
     toolbar has a back arrow (and system back works as usual) to return to the launcher.
-*   **Starting feedback**: tapping an app opens one dedicated Material 3 loading page (icon,
-    "Starting <app>", progress indicator and a text cancel button) that stays in front until the
-    sandbox app takes over. Bcore's own launch screen is disabled in `BlackBoxLoader`
-    (`isEnableLauncherActivity() = false`) so the user no longer sees two loading pages in a row.
+*   **Starting feedback**: tapping an app - on the launcher or in the app manager - opens the same
+    Material 3 loading page (icon, "Starting <app>", progress indicator and a text cancel button)
+    that stays in front until the sandbox app takes over. Bcore's own launch screen is disabled in
+    `BlackBoxLoader` (`isEnableLauncherActivity() = false`) so the user no longer sees two loading
+    pages in a row. Install/uninstall operations use a matching Material 3 progress dialog.
 *   **Returning to the launcher**: sandbox apps run in their own tasks and appear in the system
     recents (labelled `[B0]AppName`), and the launcher itself is no longer excluded from recents.
     While a sandbox app runs, a low priority "Back to launcher" notification is available as a
@@ -84,7 +85,9 @@ settings screen is a regular app icon on the home screen.
 *   `SandboxAppRepository.kt`, `LauncherApp.kt`, `LauncherPrefs.kt`, `LauncherUserBadge.kt` -
     sandbox app listing across spaces, the app model, layout persistence and the space badges.
 *   `AppIconLoader.kt`, `LaunchLoadingActivity.kt`, `LauncherWallpaperView.kt`, `DrawerAdapter.kt` -
-    icon masking/caching, the launch loading page, wallpaper backdrop and drawer list.
+    icon masking/caching, the shared launch loading page, wallpaper backdrop and drawer list.
+*   `view/base/MaterialLoadingDialog.kt` + `dialog_material_loading.xml` - the Material 3
+    install/uninstall progress dialog.
 *   `app/src/main/res/layout/activity_launcher.xml`, `activity_launch_loading.xml` and the
     `item_*_app.xml` layouts, `bg_launcher_*.xml` / `bg_user_badge.xml` / `ic_launcher_search.xml`
     drawables, launcher colors, strings (en / zh-rCN / zh-rTW) and the launcher themes.

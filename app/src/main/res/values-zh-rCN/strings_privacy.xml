@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_privacy">隐私沙盒</string>
+    <string name="privacy_sandbox">隐私沙盒</string>
+    <string name="privacy_sandbox_summary">按应用配置存储、联系人、剪贴板、传感器、指纹与网络</string>
+    <string name="privacy_choose_app">选择要配置的沙盒应用</string>
+    <string name="privacy_no_apps">沙盒里还没有应用，请先安装</string>
+    <string name="privacy_space">空间 %1$d</string>
     <string name="privacy_settings">隐私沙盒</string>
     <string name="privacy_note">修改会在该应用下次启动时生效。</string>
 

@@ -10,7 +10,7 @@
     <string name="lock_calc_error">Error</string>
 
     <string name="app_lock">App lock &amp; disguise</string>
-    <string name="app_lock_summary">Password, duress wipe and calculator / calendar disguise</string>
+    <string name="app_lock_summary">Password, duress wipe and calculator disguise</string>
     <string name="lock_settings_note">The password protects the whole app. The duress password looks like a normal unlock but destroys every virtual space.</string>
     <string name="lock_enable">Enable app lock</string>
     <string name="lock_set_password">Set password</string>
@@ -30,12 +30,10 @@
     <string name="lock_disguise">Disguise</string>
     <string name="lock_disguise_none">None</string>
     <string name="lock_disguise_calculator">Calculator</string>
-    <string name="lock_disguise_calendar">Calendar</string>
     <string name="lock_disguise_numeric_required">The calculator disguise needs a numeric password. Change the password first.</string>
     <string name="lock_now">Lock now</string>
     <string name="lock_locked_now">Locked</string>
     <string name="lock_password_required">Set a password first</string>
 
     <string name="disguise_calculator">Calculator</string>
-    <string name="disguise_calendar">Calendar</string>
 </resources>

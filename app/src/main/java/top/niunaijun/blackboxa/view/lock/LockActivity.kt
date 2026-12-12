@@ -12,13 +12,11 @@ import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
-import android.widget.CalendarView
 import android.widget.EditText
 import android.widget.GridLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import top.niunaijun.blackbox.privacy.PrivacyWiper
 import top.niunaijun.blackboxa.R
@@ -28,10 +26,9 @@ import top.niunaijun.blackboxa.view.launcher.LauncherActivity
 import kotlin.math.roundToLong
 
 /**
- * Full screen lock / disguise. With a disguise selected the activity renders a working calculator
- * or calendar; entering the password (followed by "=" on the calculator, or after triple tapping
- * the calendar title) unlocks the sandbox. The duress password looks like a normal unlock from the
- * outside but destroys every virtual space instead.
+ * Full screen lock / disguise. With the calculator disguise selected the activity renders a
+ * working calculator; entering the password followed by "=" unlocks the sandbox. The duress
+ * password looks like a normal unlock from the outside but destroys every virtual space instead.
  */
 class LockActivity : AppCompatActivity() {
 
@@ -42,8 +39,6 @@ class LockActivity : AppCompatActivity() {
 
     private var calcDisplay: TextView? = null
     private var expression: String = ""
-    private var titleTapCount = 0
-    private var lastTitleTap = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -57,10 +52,10 @@ class LockActivity : AppCompatActivity() {
         }
         window.setFlags(WindowManager.LayoutParams.FLAG_SECURE,
                 WindowManager.LayoutParams.FLAG_SECURE)
-        when (AppLockManager.disguise(this)) {
-            AppLockManager.DISGUISE_CALCULATOR -> showCalculator()
-            AppLockManager.DISGUISE_CALENDAR -> showCalendar()
-            else -> showPasswordScreen()
+        if (AppLockManager.disguise(this) == AppLockManager.DISGUISE_CALCULATOR) {
+            showCalculator()
+        } else {
+            showPasswordScreen()
         }
     }
 
@@ -224,51 +219,6 @@ class LockActivity : AppCompatActivity() {
             return value.roundToLong().toString()
         }
         return value.toString()
-    }
-
-    // ------------------------------------------------------------------
-    // Calendar disguise
-    // ------------------------------------------------------------------
-
-    private fun showCalendar() {
-        val root = columnRoot()
-        val titleView = TextView(this).apply {
-            text = getString(R.string.disguise_calendar)
-            textSize = 22f
-            gravity = Gravity.CENTER
-            setPadding(16, 24, 16, 16)
-            setTypeface(typeface, Typeface.BOLD)
-            setOnClickListener {
-                val now = System.currentTimeMillis()
-                if (now - lastTitleTap > 800L) titleTapCount = 0
-                lastTitleTap = now
-                titleTapCount++
-                if (titleTapCount >= 3) {
-                    titleTapCount = 0
-                    askPasswordDialog()
-                }
-            }
-        }
-        root.addView(titleView)
-        val calendar = CalendarView(this)
-        root.addView(calendar, LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
-        setContentView(root)
-    }
-
-    private fun askPasswordDialog() {
-        val input = EditText(this).apply {
-            hint = getString(R.string.lock_password_hint)
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-        }
-        AlertDialog.Builder(this)
-                .setTitle(R.string.lock_title)
-                .setView(input)
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(android.R.string.ok) { _, _ ->
-                    attempt(input.text.toString())
-                }
-                .show()
     }
 
     // ------------------------------------------------------------------

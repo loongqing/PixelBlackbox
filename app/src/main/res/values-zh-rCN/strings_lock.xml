@@ -10,7 +10,7 @@
     <string name="lock_calc_error">错误</string>
 
     <string name="app_lock">应用锁与伪装</string>
-    <string name="app_lock_summary">密码锁、胁迫密码擦除、计算器/日历伪装</string>
+    <string name="app_lock_summary">密码锁、胁迫密码擦除、计算器伪装</string>
     <string name="lock_settings_note">密码保护整个应用。胁迫密码看起来和正常解锁一样，但会在后台销毁所有虚拟空间。</string>
     <string name="lock_enable">启用应用锁</string>
     <string name="lock_set_password">设置密码</string>
@@ -30,12 +30,10 @@
     <string name="lock_disguise">伪装</string>
     <string name="lock_disguise_none">不伪装</string>
     <string name="lock_disguise_calculator">计算器</string>
-    <string name="lock_disguise_calendar">日历</string>
     <string name="lock_disguise_numeric_required">计算器伪装需要纯数字密码，请先修改密码。</string>
     <string name="lock_now">立即锁定</string>
     <string name="lock_locked_now">已锁定</string>
     <string name="lock_password_required">请先设置密码</string>
 
     <string name="disguise_calculator">计算器</string>
-    <string name="disguise_calendar">日历</string>
 </resources>

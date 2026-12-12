@@ -141,12 +141,12 @@ class LockSettingsFragment : PreferenceFragmentCompat() {
                     else R.string.lock_duress_unset)
         }
         if (::disguisePreference.isInitialized) {
-            val disguise = when (AppLockManager.disguise(context)) {
-                AppLockManager.DISGUISE_CALCULATOR -> getString(R.string.lock_disguise_calculator)
-                AppLockManager.DISGUISE_CALENDAR -> getString(R.string.lock_disguise_calendar)
-                else -> getString(R.string.lock_disguise_none)
+            disguisePreference.summary = if (AppLockManager.disguise(context)
+                    == AppLockManager.DISGUISE_CALCULATOR) {
+                getString(R.string.lock_disguise_calculator)
+            } else {
+                getString(R.string.lock_disguise_none)
             }
-            disguisePreference.summary = disguise
         }
     }
 
@@ -277,8 +277,7 @@ class LockSettingsFragment : PreferenceFragmentCompat() {
         val context = requireContext()
         val labels = arrayOf(
                 getString(R.string.lock_disguise_none),
-                getString(R.string.lock_disguise_calculator),
-                getString(R.string.lock_disguise_calendar)
+                getString(R.string.lock_disguise_calculator)
         )
         AlertDialog.Builder(context)
                 .setTitle(R.string.lock_disguise)

@@ -3,7 +3,7 @@
 本分支（`develop`）在 BlackBox / PixelBox 容器层实现了一整套**按虚拟应用生效**的隐私控制。所有开关都位于：
 
 - **应用管理器 → 长按应用 → 隐私沙盒**
-- **设置 → 应用锁与伪装**（整个 App 的密码锁、胁迫密码、计算器/日历伪装）
+- **设置 → 应用锁与伪装**（整个 App 的密码锁、胁迫密码、计算器伪装）
 
 配置保存在引擎私有目录，不在被沙盒应用自己的数据目录里；虚拟应用无法读取或篡改策略。
 
@@ -25,7 +25,7 @@
 | 12 | 胁迫密码 / 一键自毁 | `AppLockManager`、`LockActivity`、`PrivacyWiper` | 输入胁迫密码后静默销毁全部虚拟空间（含引擎服务进程），不进入真实空间。 |
 | 13 | 阅后即焚 | `EphemeralSession`、`PrivacyWiper`、`LaunchLoadingActivity` | 应用退到后台 8 秒后销毁数据、缓存、Cookie 并重新随机化指纹；每次启动前也会清理一次，防止系统杀进程导致残留。 |
 | 14 | 防截屏 | `IWindowSessionProxy` | 给沙盒窗口强制 `FLAG_SECURE`，最近任务快照为空白。 |
-| 15 | 应用锁与伪装 | `AppLockManager`、`LockActivity`、launcher alias | 密码锁；计算器伪装（输入密码后按 `=` 解锁）、日历伪装（连续点标题 3 次后输入密码）；图标与名称随伪装切换。 |
+| 15 | 应用锁与伪装 | `AppLockManager`、`LockActivity`、launcher alias | 密码锁；计算器伪装（输入密码后按 `=` 解锁）；图标与名称随伪装切换。 |
 
 ## 已知限制 / 未实现
 

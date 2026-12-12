@@ -23,7 +23,6 @@ object AppLockManager {
 
     const val DISGUISE_NONE = 0
     const val DISGUISE_CALCULATOR = 1
-    const val DISGUISE_CALENDAR = 2
 
     private const val PREFS = "pixelbox_lock"
     private const val KEY_ENABLED = "enabled"
@@ -33,7 +32,6 @@ object AppLockManager {
 
     private const val ALIAS_DEFAULT = "io.lq.pixelbox.LauncherDefaultAlias"
     private const val ALIAS_CALCULATOR = "io.lq.pixelbox.LauncherCalculatorAlias"
-    private const val ALIAS_CALENDAR = "io.lq.pixelbox.LauncherCalendarAlias"
 
     private val handler = Handler(Looper.getMainLooper())
     private var startedActivities = 0
@@ -68,7 +66,11 @@ object AppLockManager {
     fun hasDuress(context: Context): Boolean =
             !prefs(context).getString(KEY_DURESS, null).isNullOrEmpty()
 
-    fun disguise(context: Context): Int = prefs(context).getInt(KEY_DISGUISE, DISGUISE_NONE)
+    fun disguise(context: Context): Int {
+        // Migrate the removed calendar disguise (old value 2) to "no disguise".
+        val saved = prefs(context).getInt(KEY_DISGUISE, DISGUISE_NONE)
+        return if (saved == DISGUISE_CALCULATOR) DISGUISE_CALCULATOR else DISGUISE_NONE
+    }
 
     fun setEnabled(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean(KEY_ENABLED, enabled).apply()
@@ -124,8 +126,9 @@ object AppLockManager {
     }
 
     fun setDisguise(context: Context, mode: Int) {
-        prefs(context).edit().putInt(KEY_DISGUISE, mode).apply()
-        applyAlias(context, mode)
+        val normalized = if (mode == DISGUISE_CALCULATOR) DISGUISE_CALCULATOR else DISGUISE_NONE
+        prefs(context).edit().putInt(KEY_DISGUISE, normalized).apply()
+        applyAlias(context, normalized)
     }
 
     fun clearAll(context: Context) {
@@ -138,10 +141,8 @@ object AppLockManager {
         val pm = context.packageManager
         val default = ComponentName(context.packageName, ALIAS_DEFAULT)
         val calculator = ComponentName(context.packageName, ALIAS_CALCULATOR)
-        val calendar = ComponentName(context.packageName, ALIAS_CALENDAR)
-        setComponent(pm, default, mode == DISGUISE_NONE)
+        setComponent(pm, default, mode != DISGUISE_CALCULATOR)
         setComponent(pm, calculator, mode == DISGUISE_CALCULATOR)
-        setComponent(pm, calendar, mode == DISGUISE_CALENDAR)
     }
 
     /** Restores the alias that matches the saved disguise at process start. */

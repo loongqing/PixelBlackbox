@@ -12,6 +12,11 @@
     <PreferenceCategory app:title="@string/other">
 
         <Preference
+                android:key="privacy_sandbox"
+                android:title="@string/privacy_sandbox"
+                android:summary="@string/privacy_sandbox_summary" />
+
+        <Preference
                 android:key="app_lock"
                 android:title="@string/app_lock"
                 android:summary="@string/app_lock_summary" />

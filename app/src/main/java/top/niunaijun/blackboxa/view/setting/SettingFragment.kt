@@ -69,6 +69,11 @@ class SettingFragment : PreferenceFragmentCompat() {
             )
             true
         }
+        findPreference<Preference>("privacy_sandbox")?.setOnPreferenceClickListener {
+            startActivity(Intent(requireContext(),
+                    top.niunaijun.blackboxa.view.setting.PrivacyAppsActivity::class.java))
+            true
+        }
         findPreference<Preference>("app_lock")?.setOnPreferenceClickListener {
             startActivity(Intent(requireContext(),
                     top.niunaijun.blackboxa.view.lock.LockSettingsActivity::class.java))

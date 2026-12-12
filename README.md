@@ -31,7 +31,7 @@ This enhanced edition includes bug fixes, stability improvements, and Android 14
 `develop` adds per-app GrapheneOS-style privacy controls (storage scopes, contact scopes,
 virtual clipboard, disguised permissions, per-app fingerprint, network toggle/proxy/tracker
 blocking, app list hiding, intent isolation, duress wipe, ephemeral apps, FLAG_SECURE and an
-app lock with calculator/calendar disguise). See [PRIVACY.md](PRIVACY.md) for the full feature
+app lock with calculator disguise). See [PRIVACY.md](PRIVACY.md) for the full feature
 matrix and the documented limitations.
 
 Open it from **App manager -> long-press an app -> Privacy sandbox**; the lock/disguise settings

@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_privacy">Privacy sandbox</string>
+    <string name="privacy_sandbox">Privacy sandbox</string>
+    <string name="privacy_sandbox_summary">Per-app storage, contacts, clipboard, sensors, fingerprint and network</string>
+    <string name="privacy_choose_app">Choose a sandbox app</string>
+    <string name="privacy_no_apps">No sandbox apps yet. Install an app first.</string>
+    <string name="privacy_space">Space %1$d</string>
     <string name="privacy_settings">Privacy sandbox</string>
     <string name="privacy_note">Changes apply the next time the app starts.</string>
 

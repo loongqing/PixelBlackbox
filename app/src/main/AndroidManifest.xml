@@ -32,6 +32,9 @@
             android:name=".view.setting.PrivacyActivity"
             android:exported="false" />
         <activity
+            android:name=".view.setting.PrivacyAppsActivity"
+            android:exported="false" />
+        <activity
             android:name=".view.lock.LockSettingsActivity"
             android:exported="false" />
         <activity
@@ -83,19 +86,6 @@
             android:exported="true"
             android:icon="@drawable/ic_disguise_calculator"
             android:label="@string/disguise_calculator"
-            android:targetActivity=".view.launcher.LauncherActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
-        <activity-alias
-            android:name=".LauncherCalendarAlias"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@drawable/ic_disguise_calendar"
-            android:label="@string/disguise_calendar"
             android:targetActivity=".view.launcher.LauncherActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

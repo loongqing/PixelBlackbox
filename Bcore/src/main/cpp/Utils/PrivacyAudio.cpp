@@ -60,12 +60,24 @@ static jint hooked_read_direct(JNIEnv *env, jobject thiz, jobject buffer, jint s
 static void install_hooks() {
     std::call_once(g_hookOnce, []() {
         bool installed = false;
-        void *client = xdl_open("libaudioclient.so", XDL_DEFAULT);
+        // libaudioclient is not necessarily loaded when the virtual app starts, so a pure
+        // xdl_open(name) lookup can fail. dlopen loads it (or returns the existing handle) and
+        // dlsym then finds the mangled C++ method for both 64-bit and 32-bit ABIs.
+        void *client = dlopen("libaudioclient.so", RTLD_NOW);
         if (client != nullptr) {
-            void *readSymbol = xdl_dsym(client, "_ZN7android11AudioRecord4readEPvmb", nullptr);
+            void *readSymbol = dlsym(client, "_ZN7android11AudioRecord4readEPvmb");
             if (readSymbol == nullptr) {
-                // 32-bit ABI: size_t is unsigned int, so the mangled suffix is "j" instead of "m".
-                readSymbol = xdl_dsym(client, "_ZN7android11AudioRecord4readEPvjb", nullptr);
+                readSymbol = dlsym(client, "_ZN7android11AudioRecord4readEPvjb");
+            }
+            if (readSymbol == nullptr) {
+                void *xdl = xdl_open("libaudioclient.so", XDL_DEFAULT);
+                if (xdl != nullptr) {
+                    readSymbol = xdl_dsym(xdl, "_ZN7android11AudioRecord4readEPvmb", nullptr);
+                    if (readSymbol == nullptr) {
+                        readSymbol = xdl_dsym(xdl, "_ZN7android11AudioRecord4readEPvjb", nullptr);
+                    }
+                    xdl_close(xdl);
+                }
             }
             if (readSymbol != nullptr) {
                 if (DobbyHook(readSymbol, (void *) hooked_record_read,
@@ -73,20 +85,20 @@ static void install_hooks() {
                     installed = true;
                 }
             }
-            xdl_close(client);
+            LOGD("libaudioclient read symbol=%p", readSymbol);
         }
         if (!installed) {
-            void *media = xdl_open("libmedia_jni.so", XDL_DEFAULT);
+            void *media = dlopen("libmedia_jni.so", RTLD_NOW);
             if (media != nullptr) {
-                void *direct = xdl_dsym(media,
-                                        "android_media_AudioRecord_readInDirectBuffer", nullptr);
+                void *direct = dlsym(media,
+                                     "android_media_AudioRecord_readInDirectBuffer");
                 if (direct != nullptr) {
                     if (DobbyHook(direct, (void *) hooked_read_direct,
                                   (void **) &origReadDirect) == 0) {
                         installed = true;
                     }
                 }
-                xdl_close(media);
+                LOGD("libmedia_jni direct symbol=%p", direct);
             }
         }
         LOGD("Microphone hooks installed=%d", (int) installed);

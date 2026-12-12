@@ -67,8 +67,7 @@ settings screen is a regular app icon on the home screen.
     Material 3 loading page (icon, "Starting <app>", progress indicator and a text cancel button)
     that stays in front until the sandbox app takes over. Bcore's own launch screen is disabled in
     `BlackBoxLoader` (`isEnableLauncherActivity() = false`) so the user no longer sees two loading
-    pages in a row. Install/uninstall operations in the app manager use a matching Material 3
-    progress dialog.
+    pages in a row. Install/uninstall operations use a matching Material 3 progress dialog.
 *   **Returning to the launcher**: sandbox apps run in their own tasks and appear in the system
     recents (labelled `[B0]AppName`), and the launcher itself is no longer excluded from recents.
     While a sandbox app runs, a low priority "Back to launcher" notification is available as a

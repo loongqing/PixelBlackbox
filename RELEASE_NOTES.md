@@ -1,18 +1,5 @@
 # Release Notes - NewBlackbox
 
-## Version: App Manager Launch + Loading Cleanup (2026-12-12)
-
-### Fixes
-
-- The app manager now uses the same `LaunchLoadingActivity` as the home screen when an app row is
-  tapped. Launching from a foreground activity also keeps the sandbox start reliable now that
-  Bcore's own launch screen is disabled.
-- Replaced the old third-party `CatLoadingView` (the animated cat that looked like a small dog)
-  with `MaterialLoadingDialog`, a Material 3 card + progress indicator, for install/uninstall
-  operations. `catloading-release.aar` was removed.
-- Further reduced the Scatter icon to 76% around its center for more padding.
-
-
 ## Version: PixelBox Branding (2026-12-11)
 
 ### Changes

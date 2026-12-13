@@ -105,6 +105,11 @@ public class NativeCore {
     }
 
     @Keep
+    public static String normalizePath(String path) {
+        return PathNormalizer.normalize(path);
+    }
+
+    @Keep
     public static String redirectPath(String path) {
         return IOCore.get().redirectPath(path);
     }

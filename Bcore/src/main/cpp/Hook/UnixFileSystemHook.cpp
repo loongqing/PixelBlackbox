@@ -66,10 +66,11 @@ HOOK_JNI(jboolean, setReadOnly0, JNIEnv *env, jobject obj, jobject file) {
 }
 
 
-HOOK_JNI(jboolean, getSpace0, JNIEnv *env, jobject obj, jobject file, jint t) {
+HOOK_JNI(jlong, getSpace0, JNIEnv *env, jobject obj, jobject file, jint t) {
     jobject redirect = IO::redirectPath(env, file);
     return orig_getSpace0(env, obj, redirect, t);
 }
+
 
 void UnixFileSystemHook::init(JNIEnv *env) {
     const char *className = "java/io/UnixFileSystem";
@@ -145,4 +146,25 @@ void UnixFileSystemHook::init(JNIEnv *env) {
     } catch (...) {
         ALOGD("UnixFileSystemHook: Failed to hook getSpace0, continuing without it");
     }
+
+    // getBooleanAttributes0 backs File.exists/isDirectory/isFile/isHidden.
+    // It was defined above but never registered, so those checks stat'ed the
+    // real path: virtual external dirs (e.g. /storage/emulated/0/Android/
+    // data/<pkg>/files) reported as missing even though writes via the
+    // hooked list0/createDirectory0 landed in the redirected location.
+    try {
+        JniHook::HookJniFun(env, className, "getBooleanAttributes0", "(Ljava/lang/String;)I",
+                            (void *) new_getBooleanAttributes0,
+                            (void **) (&orig_getBooleanAttributes0), false);
+    } catch (...) {
+        ALOGD("UnixFileSystemHook: Failed to hook getBooleanAttributes0, continuing without it");
+    }
+
+    // On Android 6+, File.canRead/canWrite/canExecute, length(), delete() and
+    // renameTo() do NOT call UnixFileSystem native helpers named
+    // checkAccess0/getLength0/delete0/rename0: they go through Libcore.os
+    // (libcore.io.Os). OsStub redirects every String path argument passed to
+    // that proxy, so those operations are covered there. Do not add hooks for
+    // those names: JniHook silently clears the pending exception when the
+    // method does not exist, which only looks like it fixed something.
 }
